@@ -1,48 +1,54 @@
 'use client'
-import { Column, LeftRow } from "@/lib/layoutElements/flexLayouts"
-import { Breadcrumbs } from "@/lib/Breadcrumbs"
-import { FullWidthPage } from "@/lib/layoutElements/FullWidthPage"
+import { Column, LeftRow } from '@/lib/layoutElements/flexLayouts'
+import { Breadcrumbs } from '@/lib/Breadcrumbs'
+import { FullWidthPage } from '@/lib/layoutElements/FullWidthPage'
 import formStyles from '@/lib/expandableForms/form.module.css'
-import { BasicButton } from "@/lib/buttons/BasicButton"
-import { useMutation } from "@tanstack/react-query"
-import { searchComments } from "@/lib/serverFunctions/forum/search/searchComments"
-import { useForm } from "react-hook-form"
-import { ResultItem } from "@/lib/forum/search/ResultItem"
-
+import { BasicButton } from '@/lib/buttons/BasicButton'
+import { useMutation } from '@tanstack/react-query'
+import { searchComments } from '@/lib/serverFunctions/forum/search/searchComments'
+import { useForm } from 'react-hook-form'
+import { ResultItem } from '@/lib/forum/search/ResultItem'
 
 export default function Page() {
-  
-      const breadcrumbItems = [
-    { href: '/forum', text: 'Forum'},
-    {  text: 'Search' },
-  ]
+  const breadcrumbItems = [{ href: '/forum', text: 'Forum' }, { text: 'Search' }]
 
-  const {mutate: onSearch, data} = useMutation({mutationFn: (query: string) => {
-    return searchComments(query)
-  }})
+  const {
+    mutate: onSearch,
+    data,
+    isPending,
+  } = useMutation({
+    mutationFn: (query: string) => {
+      return searchComments(query)
+    },
+  })
 
+  const { register, handleSubmit } = useForm<{ query: string }>()
 
-   const { register, handleSubmit } = useForm<{query: string}>()
-
-  return  <FullWidthPage>
-    
-    
-    <Column> <Breadcrumbs breadcrumbItems={breadcrumbItems} />
-    <form className={formStyles.form} onSubmit={handleSubmit((data) => onSearch(data.query))}>
+  return (
+    <FullWidthPage>
       <Column>
-      <LeftRow style={{alignItems: "center", minWidth: '50%'}}>
-      <label>Search:</label>
-        <input {...register('query')} style={{flexGrow: 1}}></input>
-        </LeftRow>
-        <BasicButton buttonProps={{role: 'submit'}}>Go </BasicButton>
-        </Column>
-    </form>
-
-    <div>
-      <h2>Results</h2>
-      {data?.map((result) => <ResultItem key={result.id} {...result}/>)}
-    </div>
-  
-    </Column></FullWidthPage>
+        <Breadcrumbs breadcrumbItems={breadcrumbItems} />
+        <form className={formStyles.form} onSubmit={handleSubmit((data) => onSearch(data.query))}>
+          <Column>
+            <LeftRow style={{ alignItems: 'center', minWidth: '50%' }}>
+              <label>Search:</label>
+              <input {...register('query')} style={{ flexGrow: 1 }}></input>
+            </LeftRow>
+            <BasicButton isLoading={isPending} buttonProps={{ role: 'submit' }}>
+              Go{' '}
+            </BasicButton>
+          </Column>
+        </form>
+        {data && (
+          <div>
+            <h2>Results</h2>
+            {data.length === 0 && '(none)'}
+            {data.map((result) => (
+              <ResultItem key={result.id} {...result} />
+            ))}
+          </div>
+        )}
+      </Column>
+    </FullWidthPage>
+  )
 }
-

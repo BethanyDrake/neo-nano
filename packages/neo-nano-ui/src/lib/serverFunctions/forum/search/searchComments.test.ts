@@ -1,5 +1,5 @@
 import { clearDb } from '@/tests/utils/clearDb'
-import { addCategory, addComment, addFlag, addThread, addTopic, addUser, GENERAL_TOPIC } from '@/tests/utils/fillDb'
+import { addCategory, addComment, addThread, addTopic, addUser, GENERAL_TOPIC } from '@/tests/utils/fillDb'
 
 import { searchComments } from './searchComments'
 import { flagComment } from '../../moderation/flagComment'
