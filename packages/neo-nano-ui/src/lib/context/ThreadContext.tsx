@@ -32,11 +32,13 @@ export const ThreadContextProvider = ({
   children,
   threadId,
   initialTotalComments,
-  initialIsLocked
-}: PropsWithChildren & { initialTotalComments: number; initialComments: CommentCardDataEntry[]; threadId: string, initialIsLocked: boolean }) => {
+  initialIsLocked,
+  initialPage
+
+}: PropsWithChildren & { initialTotalComments: number; initialComments: CommentCardDataEntry[]; threadId: string, initialIsLocked: boolean, initialPage?: number }) => {
   const [totalComments, setTotalComments] = useState(initialTotalComments)
   const [commentCards, setComments] = useState<CommentCardDataEntry[]>(initialComments)
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentPage, setCurrentPage] = useState(initialPage ?? 1)
   const [isLoading, setIsLoading] = useState(false)
   const [isLocked, setIsLocked] = useState(initialIsLocked)
 

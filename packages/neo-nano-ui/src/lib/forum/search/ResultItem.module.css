@@ -1,0 +1,18 @@
+.ResultItem {
+  position: relative;
+  background-color: var(--background-colour-2);
+  padding: 16px 8px;
+  margin: 8px;
+  border: 1px solid var(--secondary-light);
+
+  .header {
+    color: var(--text-colour);
+    text-decoration: none;
+    font-size: larger;
+    font-weight: bold;
+
+    &:hover {
+      color: var(--secondary-light);
+    }
+  }
+}
