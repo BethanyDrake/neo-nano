@@ -20,6 +20,8 @@ FROM comments JOIN threads on comments.thread = threads.id
 WHERE to_tsvector('english', comments.comment_text) @@ websearch_to_tsquery('english', ${query}) 
 AND comments.review_status IS NULL
 AND comments.is_deleted=false
+ORDER BY comments.created_at DESC
+LIMIT 50
    `) as (RawComment & { title: string })[]
 
   return comments.map(({ comment_text, id, rich_text, title }) => ({
