@@ -31,8 +31,8 @@ export default function Page() {
         <form className={formStyles.form} onSubmit={handleSubmit((data) => onSearch(data.query))}>
           <Column>
             <LeftRow style={{ alignItems: 'center', minWidth: '50%' }}>
-              <label>Search:</label>
-              <input {...register('query')} style={{ flexGrow: 1 }}></input>
+              <label htmlFor='query'>Search:</label>
+              <input id="query" {...register('query')} style={{ flexGrow: 1 }}></input>
             </LeftRow>
             <BasicButton isLoading={isPending} buttonProps={{ role: 'submit' }}>
               Go{' '}
