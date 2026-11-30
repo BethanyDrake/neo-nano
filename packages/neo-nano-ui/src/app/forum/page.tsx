@@ -40,6 +40,7 @@ const Forum = async () => {
   return (
     <FullWidthPage>
        <h2>Quick Links</h2>
+      <QuickLink title={'Search'} icon={Icons.faSearch} href={'forum/search'} />
       <QuickLink title={'Recent activity'} icon={Icons.faClock} href={'forum/recent'} />
       <QuickLink title={'My Threads'} icon={Icons.faUser} href={'forum/my-threads'}/>
       {categories.map(({ id, title, topics }) => {

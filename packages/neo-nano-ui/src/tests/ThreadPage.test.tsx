@@ -41,7 +41,7 @@ describe('<ThreadPage />', () => {
       },
       thread: buildThread()
     })
-    const { findByText } = render(await Page({ params: Promise.resolve({ 'thread-id': 'some-thread-id' }) }))
+    const { findByText } = render(await Page({ params: Promise.resolve({ 'thread-id': 'some-thread-id' }), searchParams: Promise.resolve({page: undefined}) }))
 
     expect(await findByText(/some rich text/))
     expect(await findByText(/Some Name/))
