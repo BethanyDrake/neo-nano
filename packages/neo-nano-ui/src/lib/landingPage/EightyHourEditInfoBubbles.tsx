@@ -6,7 +6,7 @@ export const EightyHourEditInfoBubbles = () => {
     <>
       <InfoBubble title="The Goal:" style={{ backgroundColor: 'var(--primary-light)', border: "none" }}>
         <p>
-          Spend 80 hours editing in the new year, i.e. 80 minutes per day during January and Febuary. 
+          Spend 80 hours editing in the new year, i.e. 80 minutes per day during January and February. 
         </p>
       </InfoBubble>
 

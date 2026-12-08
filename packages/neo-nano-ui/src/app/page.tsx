@@ -36,7 +36,7 @@ export default async function Home() {
         {' '}
         <InfoBubble title="What now?" style={{ border: '2px dashed var(--tertiary-vibrant)' }}>
           <p style={{ textAlign: 'center' }}>
-            Join us in January and Febuary for <strong>The Eighty Hour Edit</strong>
+            Join us in January and February for <strong>The Eighty Hour Edit</strong>
           </p>
         </InfoBubble>
       </Centered>
