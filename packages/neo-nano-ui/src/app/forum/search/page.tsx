@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query'
 import { searchComments } from '@/lib/serverFunctions/forum/search/searchComments'
 import { useForm } from 'react-hook-form'
 import { ResultItem } from '@/lib/forum/search/ResultItem'
+import { InfoTooltip } from '@/lib/InfoTooltip'
 
 export default function Page() {
   const breadcrumbItems = [{ href: '/forum', text: 'Forum' }, { text: 'Search' }]
@@ -41,7 +42,7 @@ export default function Page() {
         </form>
         {data && (
           <div>
-            <h2>Results</h2>
+            <LeftRow alignItems='center' gap='4px'><h2>Results </h2> <InfoTooltip size="xl"><p>Most recent comments are shown first.</p></InfoTooltip></LeftRow>
             {data.length === 0 && '(none)'}
             {data.map((result) => (
               <ResultItem key={result.id} {...result} />

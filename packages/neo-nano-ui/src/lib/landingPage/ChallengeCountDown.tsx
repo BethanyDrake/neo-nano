@@ -8,6 +8,7 @@ import { getChallengeEndDate } from '../serverFunctions/goals/goalUtils'
 const formatTimeLeft = (timeLeft: Duration) =>
   formatDuration(timeLeft, { format: ['months', 'days', 'hours'], delimiter: ', ' })
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const PreviousChallengeWrapup = ({ challenge}: {challenge: Challenge}) => {
   const endDate = getChallengeEndDate(challenge.startDate,challenge.lengthDays)
   const isOldNews = isPast(addDays(endDate, 10))
@@ -42,15 +43,16 @@ export const NextChallengeAnnouncement = ({ challenge }: { challenge: Challenge 
   })
   return (
     <>
-        {title !== "Novel November" &&<p style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: 'x-large' }}>
+        {title !== "Novel November" &&<h2 style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: 'x-large' }}>
           {title}
-        </p>}
+        </h2>}
       <div style={{ fontStyle: 'italic' }}>{formatTimeLeft(timeLeft)} until the challenge begins.</div>
     </>
   )
 }
 
 export const ChallengeCountDown = () => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const previousChallenge = getPreviousChallenge()
   const currentChallenge = getCurrentChallenge()
   const nextChallenge = getUpcomingChallenge()
@@ -59,8 +61,8 @@ export const ChallengeCountDown = () => {
   }
 
   return (
-    <Column>
-      {previousChallenge && <PreviousChallengeWrapup challenge={previousChallenge}/>}
+    <Column gap={0}>
+      {/* {previousChallenge && <PreviousChallengeWrapup challenge={previousChallenge}/>} */}
 
       {nextChallenge && <NextChallengeAnnouncement challenge={nextChallenge} />}
     </Column>

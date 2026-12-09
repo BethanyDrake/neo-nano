@@ -40,6 +40,14 @@ const challenges: Challenge[] = [
     metric: 'words',
     id: 'novel-november-2026'
   },
+  {
+    title: 'The Eighty Hour Edit',
+    startDate: '2027-01-01',
+    lengthDays: 60,
+    target: hoursToMinutes(80),
+    metric: 'minutes',
+     id: '80h-edit-2027'
+  },
 ]
 
 

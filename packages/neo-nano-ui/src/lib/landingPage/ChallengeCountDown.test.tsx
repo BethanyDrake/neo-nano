@@ -45,7 +45,7 @@ describe('<ChallengeCountDown />', () => {
     expect(getByText(/until the challenge begins./))
   })
 
-  it('displays wrapup of previous challenge', () => {
+  it.skip('displays wrapup of previous challenge', () => {
     vi.mocked(getPreviousChallenge).mockReturnValue(buildGoal({ title: 'Previous Challenge' }))
     const { getByText } = render(<ChallengeCountDown />)
     expect(

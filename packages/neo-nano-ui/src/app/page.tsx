@@ -1,7 +1,7 @@
 import { ClientSideOnly } from '@/lib/ClientSideOnly'
 import { ChallengeCountDown } from '@/lib/landingPage/ChallengeCountDown'
 import { GetStartedSection } from '@/lib/landingPage/GetStartedSection'
-import { Column, Row } from '@/lib/layoutElements/flexLayouts'
+import { Centered, Column, Row } from '@/lib/layoutElements/flexLayouts'
 import { GutteredPage } from '@/lib/layoutElements/GutteredPage'
 import { TextLinePlaceHolder } from '@/lib/layoutElements/Placeholders'
 import Image from 'next/image'
@@ -11,22 +11,15 @@ import { ProjectHighlight } from '@/lib/landingPage/ProjectHighlight'
 import { getFeaturedProject } from '@/lib/serverFunctions/projects/getFeaturedProject'
 import { DotiDivider } from '@/lib/layoutElements/dotiContainer'
 import { FeaturesSection } from '../lib/landingPage/FeaturesSection'
-import { BrainstormingPromptSection } from '@/lib/landingPage/BrainstormingPromptSection'
 import { InfoBubble } from '@/lib/landingPage/InfoBubble'
 import { Sitemap } from '@/lib/landingPage/Sitemap'
+import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoBubbles'
 
 export default async function Home() {
   const featuredProject = await getFeaturedProject()
   return (
     <GutteredPage>
       <div style={{ textAlign: 'center' }}>
-        <ClientSideOnly fallback={<TextLinePlaceHolder />}>
-          <ChallengeCountDown />
-        </ClientSideOnly>
-        <h1>Novel November</h1>
-        <div style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>Write 50,000 words in 30 days</div>
-      </div>
-      <Row style={{ flexWrap: 'wrap', alignItems: 'center' }}>
         <Image
           fetchPriority="high"
           loading="eager"
@@ -36,26 +29,27 @@ export default async function Home() {
           src={logoV4}
           placeholder="blur"
         />
-
-        <InfoBubble title="The Goal:" style={{ backgroundColor: 'var(--secondary-vibrant)', color: 'white' }}>
-          <p>
-            Write a full, completed draft of a 50,000 word novel during the month of November. No editing, no second
-            guessing, no hesitation. Just write!
+        <h1>Novel November</h1>
+        <div style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>Write 50,000 words in 30 days</div>
+      </div>
+      <Centered style={{ padding: '24px' }}>
+        {' '}
+        <InfoBubble title="What now?" style={{ border: '2px dashed var(--tertiary-vibrant)' }}>
+          <p style={{ textAlign: 'center' }}>
+            Join us in January and February for <strong>The Eighty Hour Edit</strong>
           </p>
         </InfoBubble>
+      </Centered>
 
-        <InfoBubble title="Why?" style={{ border: '4px solid var(--primary-vibrant)' }}>
-          <ul>
-            <Column>
-              <li>build good writing habits</li>
-              <li>practise writing all parts of a novel</li>
-              <li>finally get your story down on paper</li>
-            </Column>
-          </ul>
-        </InfoBubble>
-        <BrainstormingPromptSection />
+      <div style={{ textAlign: 'center' }}>
+        <ClientSideOnly fallback={<TextLinePlaceHolder />}>
+          <ChallengeCountDown />
+        </ClientSideOnly>
+      </div>
+      <Row style={{ flexWrap: 'wrap', alignItems: 'center', padding: '24px' }}>
+        <EightyHourEditInfoBubbles />
       </Row>
-      <details style={{ display: 'none' }}>
+      <details>
         <NovemberEventSchema />
         <summary>
           <h2>{"What's Novel November?"}</h2>
@@ -75,7 +69,7 @@ export default async function Home() {
         </ul>
       </details>
 
-      <details style={{ display: 'none' }}>
+      <details>
         <summary>
           <h2>{"What's the 80 Hour Edit?"}</h2>
         </summary>
@@ -90,7 +84,7 @@ export default async function Home() {
         </ul>
       </details>
 
-      <details style={{ display: 'none' }}>
+      <details>
         <MidYearNoveletteEventSchema />
         <summary>
           <h2>{"What's the Mid-Year Novelette?"}</h2>
@@ -115,8 +109,8 @@ export default async function Home() {
       <DotiDivider />
       {featuredProject && <ProjectHighlight project={featuredProject.project} user={featuredProject.user} />}
 
-       <DotiDivider />
-       <Sitemap />
+      <DotiDivider />
+      <Sitemap />
     </GutteredPage>
   )
 }

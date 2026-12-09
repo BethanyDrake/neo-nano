@@ -1,0 +1,29 @@
+.InfoTooltip {
+    position: relative;
+
+
+ .infoPanel {
+    position: absolute;
+    display: inline-block;
+    background-color: var(--background-colour-2);
+    min-width: 200px;
+    visibility: hidden;
+    position: absolute;
+    border: 1px dashed var(--secondary-vibrant);
+    z-index: 1;
+    padding: 8px;
+    border-radius: 4px;
+  }
+
+   &:hover {
+    .infoPanel {
+      visibility: visible;
+    }
+  }
+
+  .icon {
+    color: var(--secondary-vibrant)
+  }
+
+
+}
