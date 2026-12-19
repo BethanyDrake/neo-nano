@@ -9,6 +9,7 @@ import { buildUserAward } from '../types/profile.types'
 import { wrap } from 'souvlaki'
 import { withNewAwardModal } from '@/tests/utils/withNewAwardModal'
 import { toast } from 'react-toastify'
+import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
 vi.mock('@/lib/serverFunctions/goals/updateGoalProgress')
 
 vi.mock('react-toastify')
@@ -24,7 +25,7 @@ describe('<UpdateWordCount />', () => {
         records={[null]}
         startDate={getDateAsString(startOfToday())}
         lengthDays={1}
-      />,
+      />, {wrapper: wrap(withReactQueryClient())}
     )
     const input = getByRole('spinbutton', { name: /wordcount for/ })
     fireEvent.change(input, { target: { value: 100 } })
@@ -49,7 +50,7 @@ describe('<UpdateWordCount />', () => {
         startDate={getDateAsString(startOfToday())}
         lengthDays={1}
       />,
-      { wrapper: wrap(withNewAwardModal()) },
+      { wrapper: wrap(withNewAwardModal(), withReactQueryClient()) },
     )
     const input = getByRole('spinbutton', { name: /wordcount for/ })
     fireEvent.change(input, { target: { value: 100 } })
@@ -68,7 +69,7 @@ describe('<UpdateWordCount />', () => {
         records={[null]}
         startDate={getDateAsString(startOfToday())}
         lengthDays={1}
-      />,
+      />, {wrapper: wrap(withReactQueryClient())}
     )
     const input = getByRole('spinbutton', { name: /wordcount for/ })
     fireEvent.change(input, { target: { value: 100 } })
