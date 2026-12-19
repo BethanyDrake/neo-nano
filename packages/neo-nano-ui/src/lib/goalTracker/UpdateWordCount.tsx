@@ -12,7 +12,7 @@ import './UpdateWordCount.css'
 import { toCumulative } from './recordUtils'
 import { updateRecordsUtil } from './updateRecordsUtil'
 import { getChallengeEndDate } from '../serverFunctions/goals/goalUtils'
-
+import { ToastContainer, toast } from 'react-toastify'
 const isSameDay = (a: Date, b: Date) => {
   return differenceInCalendarDays(a, b) === 0
 }
@@ -38,33 +38,47 @@ export const UpdateWordCount = ({
     return toCumulative(records)
   }, [records])
 
-   const {displayNewAward} = useContext(NewAwardModalContext)
-  const {refreshAwards} = useProfileContext()
+  const { displayNewAward } = useContext(NewAwardModalContext)
+  const { refreshAwards } = useProfileContext()
   const [isLoading, setIsLoading] = useState(false)
 
   const _updateGoalProgress = useCallback(
     async (newRecords: Record[]) => {
+      const oldRecords = [...records]
+      setRecords(newRecords)
       setIsLoading(true)
-      const {claimedAwards} = await updateGoalProgress({ id, records: newRecords })
-      if (claimedAwards.length > 0) {
-        refreshAwards()
-        displayNewAward(claimedAwards[0])
+      try {
+        const { claimedAwards } = await updateGoalProgress({ id, records: newRecords })
+        if (claimedAwards.length > 0) {
+          refreshAwards()
+          displayNewAward(claimedAwards[0])
+        }
+      } catch (error) {
+        console.error(error)
+        toast(
+          <div>
+            <strong>Error: failed to update progress.</strong>
+            <p>Refresh the page or check your internet connection before trying again. </p>
+          </div>,
+          { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
+        )
+        setRecords(oldRecords)
+      } finally {
+        setIsLoading(false)
       }
-      setIsLoading(false)
     },
-    [displayNewAward, id, refreshAwards],
+    [displayNewAward, id, refreshAwards, records, setRecords],
   )
 
   const updateRecord = useCallback(
     (day: number, newValue: number) => {
       const sanitisedValue = isNaN(newValue) ? 0 : newValue
-      const newRecords = updateRecordsUtil(day, sanitisedValue, records, isCumulative )
+      const newRecords = updateRecordsUtil(day, sanitisedValue, records, isCumulative)
       if (newRecords[day] !== records[day]) {
-        setRecords(newRecords)
         _updateGoalProgress(newRecords)
       }
     },
-    [_updateGoalProgress, isCumulative, records, setRecords],
+    [_updateGoalProgress, isCumulative, records],
   )
 
   const renderTile = useCallback<TileContentFunc>(
@@ -81,7 +95,8 @@ export const UpdateWordCount = ({
       if (view === 'month') {
         if (isSelected) {
           return (
-            <input ref={(element) => element?.focus()}
+            <input
+              ref={(element) => element?.focus()}
               defaultValue={wordCount ?? undefined}
               aria-label={`wordcount for ${date.toLocaleDateString()}${isCumulative ? ' (cumulative)' : ''}`}
               onBlur={onSubmit}
@@ -117,6 +132,7 @@ export const UpdateWordCount = ({
       >
         Save
       </BasicButton>
+      <ToastContainer />
     </Column>
   )
 }
