@@ -1,0 +1,12 @@
+.InfoBubble {
+  height: fit-content;
+  padding: 16px;
+  border: 4px solid var(--secondary-vibrant);
+  border-radius: 10px;
+  max-width: 350px;
+  h2 {
+    text-align: center;
+    padding: 0;
+    padding-bottom: 10px;
+  }
+}
