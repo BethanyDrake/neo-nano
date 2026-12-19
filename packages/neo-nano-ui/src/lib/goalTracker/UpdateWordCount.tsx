@@ -13,6 +13,7 @@ import { toCumulative } from './recordUtils'
 import { updateRecordsUtil } from './updateRecordsUtil'
 import { getChallengeEndDate } from '../serverFunctions/goals/goalUtils'
 import { ToastContainer, toast } from 'react-toastify'
+import { useMutation } from '@tanstack/react-query'
 const isSameDay = (a: Date, b: Date) => {
   return differenceInCalendarDays(a, b) === 0
 }
@@ -40,45 +41,41 @@ export const UpdateWordCount = ({
 
   const { displayNewAward } = useContext(NewAwardModalContext)
   const { refreshAwards } = useProfileContext()
-  const [isLoading, setIsLoading] = useState(false)
 
-  const _updateGoalProgress = useCallback(
-    async (newRecords: Record[]) => {
-      const oldRecords = [...records]
-      setRecords(newRecords)
-      setIsLoading(true)
-      try {
-        const { claimedAwards } = await updateGoalProgress({ id, records: newRecords })
-        if (claimedAwards.length > 0) {
-          refreshAwards()
-          displayNewAward(claimedAwards[0])
-        }
-      } catch (error) {
-        console.error(error)
-        toast(
-          <div>
-            <strong>Error: failed to update progress.</strong>
-            <p>Refresh the page or check your internet connection before trying again. </p>
-          </div>,
-          { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
-        )
-        setRecords(oldRecords)
-      } finally {
-        setIsLoading(false)
+  const { mutate: _updateGoalProgress, isPending } = useMutation({
+    mutationFn: async (newRecords: Record[]) => {
+      console.log('_updateGoalProgress')
+
+      const { claimedAwards } = await updateGoalProgress({ id, records: newRecords })
+      if (claimedAwards.length > 0) {
+        refreshAwards()
+        displayNewAward(claimedAwards[0])
       }
     },
-    [displayNewAward, id, refreshAwards, records, setRecords],
-  )
+    onError: (error) => {
+      console.error(error)
+      toast(
+        <div>
+          <strong>Error: failed to update progress.</strong>
+          <p>Refresh the page or check your internet connection before trying again. </p>
+        </div>,
+        { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
+      )
+    },
+  })
+
 
   const updateRecord = useCallback(
     (day: number, newValue: number) => {
+      console.log('updateRecord')
       const sanitisedValue = isNaN(newValue) ? 0 : newValue
       const newRecords = updateRecordsUtil(day, sanitisedValue, records, isCumulative)
       if (newRecords[day] !== records[day]) {
+         setRecords(newRecords)
         _updateGoalProgress(newRecords)
       }
     },
-    [_updateGoalProgress, isCumulative, records],
+    [_updateGoalProgress, isCumulative, records, setRecords],
   )
 
   const renderTile = useCallback<TileContentFunc>(
@@ -127,8 +124,11 @@ export const UpdateWordCount = ({
         inputRef={calendarRef}
       />
       <BasicButton
-        isLoading={isLoading}
-        buttonProps={{ onClick: () => _updateGoalProgress(records), style: { width: '100%' } }}
+        isLoading={isPending}
+        buttonProps={{ onClick: () => {
+          if (isPending) return
+          return _updateGoalProgress(records)
+        }, style: { width: '100%' } }}
       >
         Save
       </BasicButton>
