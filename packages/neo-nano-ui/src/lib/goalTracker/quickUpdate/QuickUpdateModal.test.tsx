@@ -20,9 +20,9 @@ vi.mock('@/lib/hooks/useIsLoggedIn')
 const today = getDateAsString(new Date())
 const yesterday = getDateAsString(subDays(new Date(), 1))
 
-const Providers = ({ children }: PropsWithChildren) => {
+const Providers = ({ children, queryClient }: PropsWithChildren & { queryClient?: QueryClient }) => {
   return (
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient ?? new QueryClient()}>
       <ActiveGoalProvider>
         <ModalContextProvider>{children}</ModalContextProvider>
       </ActiveGoalProvider>
@@ -44,26 +44,44 @@ describe('<QuickUpdateModal/>', () => {
     expect(button).toBeDisabled()
   })
 
-  test('disabled when there is no active goal', () => {
+  test(' no active goal', async () => {
     vi.mocked(getActiveGoal).mockResolvedValue(null)
-    const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
+    const queryClient = new QueryClient()
+    const { getByRole, getByText } = render(
+      <Providers queryClient={queryClient}>
+        <QuickUpdateModal />
+      </Providers>,
+    )
+
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0)
+    })
+
     const button = getByRole('button', { name: 'Quick Update' })
-    expect(button).toBeDisabled()
+
+    fireEvent.click(button)
+    expect(getByText('No active goals at the momemt. Try creating one in')).toBeInTheDocument()
   })
 
   describe('initial state', () => {
     test('middle day, with later days filled', async () => {
-      vi
-        .mocked(getActiveGoal)
-        .mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 200, 400], startDate: yesterday }))
-      const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
+      vi.mocked(getActiveGoal).mockResolvedValue(
+        buildGoal({ id: 'goal-id', records: [100, 200, 400], startDate: yesterday }),
+      )
+      const queryClient = new QueryClient()
+      const { getByRole, debug } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
 
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
       fireEvent.click(getByRole('button'))
-
+      debug()
       expect(getByRole('spinbutton', { name: /today/i })).toHaveValue(200)
+
       fireEvent.click(getByRole('switch'))
       expect(getByRole('spinbutton', { name: /total/i })).toHaveValue(300)
     })
@@ -71,13 +89,19 @@ describe('<QuickUpdateModal/>', () => {
 
   describe('per day', () => {
     test('shows goal metric', async () => {
-      vi
-        .mocked(getActiveGoal)
-        .mockResolvedValue(buildGoal({ id: 'goal-id', metric: 'words', records: [null], startDate: today }))
+      vi.mocked(getActiveGoal).mockResolvedValue(
+        buildGoal({ id: 'goal-id', metric: 'words', records: [null], startDate: today }),
+      )
 
-      const { getByRole, getByText } = render(<QuickUpdateModal />, { wrapper: Providers })
+      const queryClient = new QueryClient()
+      const { getByRole, getByText } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
+
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
       fireEvent.click(getByRole('button'))
       expect(getByText('words'))
@@ -85,9 +109,15 @@ describe('<QuickUpdateModal/>', () => {
     test('first day', async () => {
       vi.mocked(getActiveGoal).mockResolvedValue(buildGoal({ id: 'goal-id', records: [0], startDate: today }))
 
-      const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
+      const queryClient = new QueryClient()
+      const { getByRole } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
+
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
       fireEvent.click(getByRole('button'), { name: /quick update/i })
       fireEvent.input(getByRole('spinbutton', { name: /today/i }), { target: { value: '100' } })
@@ -99,13 +129,17 @@ describe('<QuickUpdateModal/>', () => {
     })
 
     test('second day', async () => {
-      vi
-        .mocked(getActiveGoal)
-        .mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 0], startDate: yesterday }))
+      vi.mocked(getActiveGoal).mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 0], startDate: yesterday }))
 
-      const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
+      const queryClient = new QueryClient()
+      const { getByRole } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
+
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
       fireEvent.click(getByRole('button'))
       fireEvent.input(getByRole('spinbutton', { name: /today/i }), { target: { value: '50' } })
@@ -118,12 +152,18 @@ describe('<QuickUpdateModal/>', () => {
   })
   describe('cumulative', () => {
     it('shows goal metric', async () => {
-      vi
-        .mocked(getActiveGoal)
-        .mockResolvedValue(buildGoal({ id: 'goal-id', records: [null], metric: 'minutes', startDate: today }))
-      const { getByRole, getByText } = render(<QuickUpdateModal />, { wrapper: Providers })
+      vi.mocked(getActiveGoal).mockResolvedValue(
+        buildGoal({ id: 'goal-id', records: [null], metric: 'minutes', startDate: today }),
+      )
+      const queryClient = new QueryClient()
+      const { getByRole, getByText } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
+
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
 
       fireEvent.click(getByRole('button'))
@@ -132,10 +172,15 @@ describe('<QuickUpdateModal/>', () => {
     })
     test('first day', async () => {
       vi.mocked(getActiveGoal).mockResolvedValue(buildGoal({ id: 'goal-id', records: [0], startDate: today }))
-      const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
+      const queryClient = new QueryClient()
+      const { getByRole } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
 
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
       fireEvent.click(getByRole('button', { name: 'Quick Update' }))
       fireEvent.click(getByRole('switch'))
@@ -148,13 +193,16 @@ describe('<QuickUpdateModal/>', () => {
     })
 
     test('second day', async () => {
-      vi
-        .mocked(getActiveGoal)
-        .mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 0], startDate: yesterday }))
-      const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
+      vi.mocked(getActiveGoal).mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 0], startDate: yesterday }))
+      const queryClient = new QueryClient()
+      const { getByRole } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
 
       await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
+        expect(queryClient.isFetching()).toBe(0)
       })
 
       fireEvent.click(getByRole('button'))
@@ -168,14 +216,17 @@ describe('<QuickUpdateModal/>', () => {
     })
 
     test('second day, total word count went down', async () => {
-      vi
-        .mocked(getActiveGoal)
-        .mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 0], startDate: yesterday }))
-      const { getByRole } = render(<QuickUpdateModal />, { wrapper: Providers })
-      await waitFor(() => {
-        expect(getByRole('button', { name: 'Quick Update' })).toBeEnabled()
-      })
+      vi.mocked(getActiveGoal).mockResolvedValue(buildGoal({ id: 'goal-id', records: [100, 0], startDate: yesterday }))
+      const queryClient = new QueryClient()
+      const { getByRole } = render(
+        <Providers queryClient={queryClient}>
+          <QuickUpdateModal />
+        </Providers>,
+      )
 
+      await waitFor(() => {
+        expect(queryClient.isFetching()).toBe(0)
+      })
       fireEvent.click(getByRole('button'))
       fireEvent.click(getByRole('switch'))
       fireEvent.input(getByRole('spinbutton', { name: /total/i }), { target: { value: '50' } })

@@ -105,7 +105,7 @@ export const QuickUpdateModal = () => {
     refresh()
   }, [pathname, refresh])
 
-  const isDisabled = pathname === '/profile' || !activeGoal
+  const isDisabled = pathname === '/profile'
 
   return (
     <>
