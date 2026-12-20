@@ -12,8 +12,8 @@ import './UpdateWordCount.css'
 import { toCumulative } from './recordUtils'
 import { updateRecordsUtil } from './updateRecordsUtil'
 import { getChallengeEndDate } from '../serverFunctions/goals/goalUtils'
-import { ToastContainer, toast } from 'react-toastify'
 import { useMutation } from '@tanstack/react-query'
+import { updateProgressErrorToast } from './updateProgressErrorToast'
 const isSameDay = (a: Date, b: Date) => {
   return differenceInCalendarDays(a, b) === 0
 }
@@ -54,13 +54,7 @@ export const UpdateWordCount = ({
     },
     onError: (error) => {
       console.error(error)
-      toast(
-        <div>
-          <strong>Error: failed to update progress.</strong>
-          <p>Refresh the page or check your internet connection before trying again. </p>
-        </div>,
-        { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
-      )
+      updateProgressErrorToast()
     },
   })
 
@@ -132,7 +126,6 @@ export const UpdateWordCount = ({
       >
         Save
       </BasicButton>
-      <ToastContainer />
     </Column>
   )
 }
