@@ -19,10 +19,7 @@ describe('<AddCommentForm />', () => {
     vi.mocked(getThreadWithComments).mockResolvedValue({ totalComments: 0, commentCardDataEntries: [] })
     const { getByRole, queryByRole, findByTestId, findByRole } = render(
       <ThreadContextProvider
-        initialTotalComments={0}
-        initialComments={[]}
         threadId={'thread-id'}
-        initialIsLocked={false}
       >
         <ExpandableAddCommentForm />
       </ThreadContextProvider>,
@@ -50,10 +47,7 @@ describe('<AddCommentForm />', () => {
     vi.mocked(getThreadWithComments).mockResolvedValue({ totalComments: 0, commentCardDataEntries: [] })
     const { getByRole, findByText, findByRole } = render(
       <ThreadContextProvider
-        initialTotalComments={0}
-        initialComments={[]}
         threadId={'thread-id'}
-        initialIsLocked={false}
       >
         <ExpandableAddCommentForm />
       </ThreadContextProvider>,
@@ -74,10 +68,7 @@ describe('<AddCommentForm />', () => {
     const cancelAction = vi.fn()
     const { findByRole } = render(
       <ThreadContextProvider
-        initialTotalComments={0}
-        initialComments={[]}
         threadId={'thread-id'}
-        initialIsLocked={false}
       >
         <CommentCardContext.Provider
           value={{

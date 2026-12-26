@@ -3,9 +3,9 @@ import { createContext, PropsWithChildren, useCallback, useContext, useMemo, use
 import { CommentCardDataEntry } from '../commentCards/CommentCard'
 import { COMMENTS_PER_PAGE } from '../misc'
 import { addThreadComment } from '../serverFunctions/forum/addThreadComment'
-import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithComments'
 import { networkErrorToast } from '../layoutElements/networkErrorToast'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { fetchThreadData, fetchThreadData_queryKey } from './fetchThreadData'
 
 type MutateFn = (
   { plainText, richText }: { plainText: string; richText: string },
@@ -33,34 +33,19 @@ export const ThreadContext = createContext<{
 })
 
 export const useThreadContext = () => useContext(ThreadContext)
-
 export const ThreadContextProvider = ({
-  initialComments,
   children,
   threadId,
-  initialTotalComments,
-  initialIsLocked,
   initialPage,
 }: PropsWithChildren & {
-  initialTotalComments: number
-  initialComments: CommentCardDataEntry[]
   threadId: string
-  initialIsLocked: boolean
   initialPage?: number
 }) => {
   const [currentPage, setCurrentPage] = useState(initialPage ?? 1)
 
   const { data, refetch, isFetching } = useQuery({
-    queryKey: ['thread-with-comments', currentPage],
-    placeholderData: currentPage === 1 ? {isLocked: initialIsLocked, commentCards: initialComments, totalComments: initialTotalComments}: undefined,
-    queryFn: async () => {
-      const response = await getThreadWithComments(threadId, currentPage)
-      return {
-        isLocked: !!response.removalStatus,
-        totalComments: response.totalComments,
-        commentCards: response.commentCardDataEntries,
-      }
-    },
+    queryKey: fetchThreadData_queryKey(threadId, currentPage),
+    queryFn: () => fetchThreadData(threadId, currentPage),
     refetchOnMount: true,
   })
 

@@ -2,24 +2,42 @@ import { ThreadPage } from './ThreadPage'
 import { getThreadWithComments } from '@/lib/serverFunctions/forum/getThreadWithComments'
 import { ThreadContextProvider } from '@/lib/context/ThreadContext'
 import { ReactionContextProvider } from '@/lib/context/ReactionContext'
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
+import { fetchThreadData, fetchThreadData_queryKey } from '@/lib/context/fetchThreadData'
 
-export default async function Page({ params, searchParams }: { params: Promise<{ 'thread-id': string }>, searchParams: Promise<{page?: string}> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ 'thread-id': string }>
+  searchParams: Promise<{ page?: string }>
+}) {
   const threadId = (await params)['thread-id'] as string
   const initialPage = parseInt((await searchParams)?.page ?? '1')
 
-  const { thread, category, commentCardDataEntries, topic, totalComments, removalStatus } = await getThreadWithComments(threadId, initialPage)
+  const { thread, category, topic } = await getThreadWithComments(
+    threadId,
+    initialPage,
+  )
+
+  const queryClient = new QueryClient()
+  await queryClient
+    .fetchQuery({
+      queryKey: fetchThreadData_queryKey(threadId, 1),
+      queryFn: () => fetchThreadData(threadId, 1),
+    })
+    .catch(() => {})
 
   return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
       <ReactionContextProvider threadId={thread.id}>
         <ThreadContextProvider
-          initialComments={commentCardDataEntries}
-          initialTotalComments={totalComments}
-          threadId={thread.id}
-          initialIsLocked={!!removalStatus}
+          threadId={threadId}
           initialPage={initialPage}
         >
-          <ThreadPage thread={thread} topic={topic} category={category}/>
+          <ThreadPage thread={thread} topic={topic} category={category} />
         </ThreadContextProvider>
       </ReactionContextProvider>
+    </HydrationBoundary>
   )
 }
