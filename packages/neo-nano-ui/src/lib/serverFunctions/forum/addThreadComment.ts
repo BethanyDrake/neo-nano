@@ -10,18 +10,19 @@ import { autoReviewComment } from '../moderation/autoReviewComment'
 
 export async function addThreadComment(threadId: string, commentText: string, richText: string) {
   console.log('addThreadComment')
-  const sql = getDbConnection()
   const author = await getUserId()
 
-  const rows = await sql`INSERT INTO comments (comment_text, author, thread, rich_text) 
+  const rows = await getDbConnection()`INSERT INTO comments (comment_text, author, thread, rich_text) 
       VALUES (${commentText}, ${author}, ${threadId}, ${richText})
       returning comments.*`
+
+  const totalCommentsRows = await getDbConnection()`SELECT count(*) FROM comments WHERE thread=${threadId}`
 
 
   const createdComment = mapComment(rows[0] as RawComment)
   await autoReviewComment(createdComment.id, commentText)
   
-  return createdComment
+  return {createdComment, totalComments: parseInt(totalCommentsRows[0].count)}
 }
 
 

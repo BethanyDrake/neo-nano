@@ -8,6 +8,7 @@ import { likeComment, unlikeComment } from '../serverFunctions/forum/likeComment
 import { vi } from 'vitest'
 import { withUserContext } from '@/tests/utils/withUserContext'
 import { wrap } from 'souvlaki'
+import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
 
 vi.mock('@/lib/serverFunctions/forum/getThreadReactions')
 vi.mock('@/lib/serverFunctions/profile/getMyProfile')
@@ -20,7 +21,7 @@ describe('<LikeButton />', () => {
     const { findByText } = render(
         <ReactionContextProvider threadId={'666'}>
           <LikeButton commentId="comment-id" />
-        </ReactionContextProvider>, {wrapper: wrap(withUserContext(null))},
+        </ReactionContextProvider>, {wrapper: wrap(withUserContext(null), withReactQueryClient())},
     )
     expect(await findByText(2))
   })
@@ -30,7 +31,7 @@ describe('<LikeButton />', () => {
     const { findByRole } = render(
         <ReactionContextProvider threadId={'thread-id'}>
           <LikeButton commentId="comment-id" />
-        </ReactionContextProvider>, {wrapper: wrap(withUserContext({ id: 'my-id' } as Profile))}
+        </ReactionContextProvider>, {wrapper: wrap(withUserContext({ id: 'my-id' } as Profile), withReactQueryClient())}
     )
 
     const likeButton = await findByRole('button', { name: 'like' })
@@ -50,7 +51,7 @@ describe('<LikeButton />', () => {
     const { findByRole } = render(
         <ReactionContextProvider threadId={'thread-id'}>
           <LikeButton commentId="comment-id" />
-        </ReactionContextProvider>, {wrapper: wrap(withUserContext({ id: 'my-id' } as Profile))}
+        </ReactionContextProvider>, {wrapper: wrap(withUserContext({ id: 'my-id' } as Profile), withReactQueryClient())}
     )
 
     const likeButton = await findByRole('button', { name: 'like' })

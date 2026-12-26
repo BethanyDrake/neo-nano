@@ -1,41 +1,34 @@
 'use client'
 import { Dictionary } from 'lodash'
-import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, PropsWithChildren, useContext, useMemo } from 'react'
 import { CommentReactions, getThreadReactions } from '../serverFunctions/forum/getThreadReactions'
+import { useQuery } from '@tanstack/react-query'
 
 export const ReactionContext = createContext<{
-  refresh: () => Promise<void>
+  refresh: () => Promise<unknown>
   reactions: Dictionary<CommentReactions>
   initialLoad: boolean
 }>({
-
   refresh: () => Promise.resolve(),
   reactions: {},
-  initialLoad: false
+  initialLoad: false,
 })
 
 export const ReactionContextProvider = ({ threadId, children }: PropsWithChildren & { threadId: string }) => {
-  const [reactions, setReactions] = useState({})
-  const [initialLoad, setInitialLoad] = useState(true)
-
-  const refresh = useCallback(async () => {
-    await getThreadReactions(threadId).then(setReactions)
-  }, [threadId])
-
-  useEffect(() => {
-    refresh().then(() => setInitialLoad(false))
-    
-  }, [refresh])
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['thread-reactions', threadId],
+    queryFn: () => getThreadReactions(threadId),
+  })
 
   const value = useMemo(() => {
-    return { reactions, refresh, initialLoad }
-  }, [initialLoad, reactions, refresh])
+    return { reactions: data ?? {}, refresh: refetch, initialLoad: isLoading }
+  }, [data, isLoading, refetch])
 
   return <ReactionContext.Provider value={value}>{children}</ReactionContext.Provider>
 }
 
 export const useCommentLikes = (commentId: string) => {
-  const { reactions, refresh , initialLoad} = useContext(ReactionContext)
+  const { reactions, refresh, initialLoad } = useContext(ReactionContext)
 
   return {
     initialLoad,
