@@ -4,6 +4,15 @@ import { CommentCardDataEntry } from '../commentCards/CommentCard'
 import { COMMENTS_PER_PAGE } from '../misc'
 import { addThreadComment } from '../serverFunctions/forum/addThreadComment'
 import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithComments'
+import { toast } from 'react-toastify'
+
+export const postErrorToast = ()=> toast(
+        <div>
+          <strong>Error: failed to post comment.</strong>
+          <p>Refresh the page or check your internet connection before trying again. </p>
+        </div>,
+        { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
+      )
 
 export const ThreadContext = createContext<{
   updateCommentsData: () => Promise<void>
@@ -65,9 +74,17 @@ export const ThreadContextProvider = ({
   const postComment = useCallback(async (plainText: string, richText: string) => {
     // add comment, then go to the last page
     setIsLoading(true)
-    await addThreadComment(threadId, plainText, richText)
-    const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
-    onPageChange(newLastPage)
+    try {
+      await addThreadComment(threadId, plainText, richText)
+      const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
+      onPageChange(newLastPage)
+    } catch (error) {
+      console.error(error)
+      postErrorToast()
+    }finally {
+      setIsLoading(false)
+    }
+   
   }, [onPageChange, threadId, totalComments])
 
 
