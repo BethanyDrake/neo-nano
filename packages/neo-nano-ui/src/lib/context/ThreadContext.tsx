@@ -49,7 +49,7 @@ export const ThreadContextProvider = ({
     refetchOnMount: true,
   })
 
-  const { isLocked, commentCards, totalComments } = data ?? {isLocked: false, commentCards: [], totalComments: 0}
+  const { isLocked, commentCards, totalComments } = data ?? { isLocked: false, commentCards: [], totalComments: 0 }
 
   const onPageChange = useCallback(async (page: number) => {
     setCurrentPage(page)
@@ -58,13 +58,12 @@ export const ThreadContextProvider = ({
   const { mutate: postComment, isPending: isPostingComment } = useMutation({
     // add comment, then go to the last page
     mutationFn: async ({ plainText, richText }: { plainText: string; richText: string }) => {
-      const {totalComments} = await addThreadComment(threadId, plainText, richText)
+      const { totalComments } = await addThreadComment(threadId, plainText, richText)
       return totalComments
     },
     onSuccess: (totalComments, _1, _2, { client }) => {
-      const newLastPage = Math.ceil((totalComments) / COMMENTS_PER_PAGE)
-      console.log({ newLastPage })
-      client.invalidateQueries({ queryKey: ['thread-with-comments', newLastPage] })
+      const newLastPage = Math.ceil(totalComments / COMMENTS_PER_PAGE)
+      client.invalidateQueries({ queryKey: fetchThreadData_queryKey(threadId, newLastPage) })
       setCurrentPage(newLastPage)
     },
     onError: () => networkErrorToast('failed to post comment.'),
