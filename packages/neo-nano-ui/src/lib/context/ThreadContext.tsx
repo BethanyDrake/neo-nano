@@ -5,7 +5,9 @@ import { COMMENTS_PER_PAGE } from '../misc'
 import { addThreadComment } from '../serverFunctions/forum/addThreadComment'
 import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithComments'
 import { networkErrorToast } from '../layoutElements/networkErrorToast'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
+
+type MutateFn = ({plainText, richText}: {plainText: string, richText: string}, {onSuccess}:{onSuccess: () => void}) => void
 
 export const ThreadContext = createContext<{
   updateCommentsData: () => Promise<unknown>
@@ -15,12 +17,12 @@ export const ThreadContext = createContext<{
   totalComments: number
   isLoading: boolean
   isLocked: boolean
-  postComment: (plainText: string, richText: string, onSuccess: () => void) => Promise<void>
+  postComment: MutateFn
 }>({
   updateCommentsData: () => Promise.resolve(),
   commentsData: [],
   onPageChange: () => Promise.resolve(),
-  postComment: () => Promise.resolve(),
+  postComment: () => {},
   currentPage: 0,
   totalComments: 0,
   isLoading: false,
@@ -44,13 +46,8 @@ export const ThreadContextProvider = ({
   initialPage?: number
 }) => {
   const [currentPage, setCurrentPage] = useState(initialPage ?? 1)
-  const [isPostingComment, setIsPostingComment] = useState(false)
 
-  const {
-    data,
-    isLoading,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ['thread-with-comments', currentPage],
     queryFn: async () => {
       const response = await getThreadWithComments(threadId, currentPage)
@@ -60,34 +57,31 @@ export const ThreadContextProvider = ({
         commentCards: response.commentCardDataEntries,
       }
     },
-    refetchOnMount: true
+    refetchOnMount: true,
   })
 
-  const { isLocked, commentCards, totalComments } = data ?? {isLocked: initialIsLocked, commentCards: initialComments, totalComments: initialTotalComments}
+  const { isLocked, commentCards, totalComments } = data ?? {
+    isLocked: initialIsLocked,
+    commentCards: initialComments,
+    totalComments: initialTotalComments,
+  }
 
   const onPageChange = useCallback(async (page: number) => {
     setCurrentPage(page)
   }, [])
 
-  const postComment = useCallback(
-    async (plainText: string, richText: string, onSuccess: () => void) => {
-      // add comment, then go to the last page
-      setIsPostingComment(true)
-      try {
-        await addThreadComment(threadId, plainText, richText)
-        const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
-        setCurrentPage(newLastPage)
-        refetch()
-        onSuccess()
-      } catch (error) {
-        console.error(error)
-        networkErrorToast('failed to post comment.')
-      } finally {
-        setIsPostingComment(false)
-      }
+  const { mutate: postComment, isPending: isPostingComment } = useMutation({
+    // add comment, then go to the last page
+    mutationFn: async ({ plainText, richText }: { plainText: string; richText: string }) => {
+      await addThreadComment(threadId, plainText, richText)
     },
-    [refetch, threadId, totalComments],
-  )
+    onSuccess: () => {
+      const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
+      setCurrentPage(newLastPage)
+      refetch()
+    },
+    onError: () => networkErrorToast('failed to post comment.'),
+  })
 
   const value = useMemo(() => {
     return {

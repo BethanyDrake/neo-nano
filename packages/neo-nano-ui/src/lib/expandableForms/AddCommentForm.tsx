@@ -31,12 +31,12 @@ const AddCommentForm = ({
   const _onSubmit: SubmitHandler<Inputs> = async () => {
     if (isLoading) return
     if (plainText.trim()) {
-      await postComment(plainText, richText, () => {
+      postComment({plainText, richText}, {onSuccess: () => {
         reset()
         setRichText('')
         setPlainText('')
         afterSubmit()
-      })
+      }})
     } else {
       setErrorText("Can't post an empty comment.")
     }
