@@ -23,8 +23,8 @@ export default async function Page({
   const queryClient = new QueryClient()
   await queryClient
     .fetchQuery({
-      queryKey: fetchThreadData_queryKey(threadId, 1),
-      queryFn: () => fetchThreadData(threadId, 1),
+      queryKey: fetchThreadData_queryKey(threadId, initialPage),
+      queryFn: () => fetchThreadData(threadId, initialPage),
     })
     .catch(() => {})
 
