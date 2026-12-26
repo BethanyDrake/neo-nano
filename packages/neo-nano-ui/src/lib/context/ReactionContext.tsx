@@ -1,8 +1,9 @@
 'use client'
 import { Dictionary } from 'lodash'
 import { createContext, PropsWithChildren, useContext, useMemo } from 'react'
-import { CommentReactions, getThreadReactions } from '../serverFunctions/forum/getThreadReactions'
+import { CommentReactions } from '../serverFunctions/forum/getThreadReactions'
 import { useQuery } from '@tanstack/react-query'
+import { fetchThreadReactions, fetchThreadReactions_queryKey } from './fetchThreadReactions'
 
 export const ReactionContext = createContext<{
   refresh: () => Promise<unknown>
@@ -16,8 +17,8 @@ export const ReactionContext = createContext<{
 
 export const ReactionContextProvider = ({ threadId, children }: PropsWithChildren & { threadId: string }) => {
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['thread-reactions', threadId],
-    queryFn: () => getThreadReactions(threadId),
+    queryKey: fetchThreadReactions_queryKey(threadId),
+    queryFn: () => fetchThreadReactions(threadId),
   })
 
   const value = useMemo(() => {
