@@ -63,7 +63,8 @@ export const ThreadContextProvider = ({
     },
     onSuccess: (totalComments, _1, _2, { client }) => {
       const newLastPage = Math.ceil(totalComments / COMMENTS_PER_PAGE)
-      client.invalidateQueries({ queryKey: fetchThreadData_queryKey(threadId, newLastPage) })
+      // invalidate all pages, since the total comments will need to be updated everywhere
+      client.invalidateQueries({ queryKey: ['thread-with-comments', 'thread', threadId, 'page'] })
       setCurrentPage(newLastPage)
     },
     onError: () => networkErrorToast('failed to post comment.'),
