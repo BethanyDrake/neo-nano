@@ -3,16 +3,7 @@ import { createContext, PropsWithChildren, useCallback, useContext, useMemo, use
 import { createThread as _createThread, CreateThreadPayload } from '../serverFunctions/forum/createThread'
 import { getThreadSummaries, ThreadSummary } from '../serverFunctions/forum/getThreads'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'react-toastify'
-
-export const postErrorToast = () =>
-  toast(
-    <div>
-      <strong>Error: failed to create thread.</strong>
-      <p>Refresh the page or check your internet connection before trying again. </p>
-    </div>,
-    { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
-  )
+import { networkErrorToast } from '../layoutElements/networkErrorToast'
 
 export const TopicContext = createContext<{
   threadsData: ThreadSummary[]
@@ -68,7 +59,7 @@ export const TopicContextProvider = ({
         setCurrentPage(1)
         onSuccess()
       } catch {
-        postErrorToast()
+        networkErrorToast('failed to create thread.')
       }
     },
     [topicId, queryClient],

@@ -4,15 +4,7 @@ import { CommentCardDataEntry } from '../commentCards/CommentCard'
 import { COMMENTS_PER_PAGE } from '../misc'
 import { addThreadComment } from '../serverFunctions/forum/addThreadComment'
 import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithComments'
-import { toast } from 'react-toastify'
-
-export const postErrorToast = ()=> toast(
-        <div>
-          <strong>Error: failed to post comment.</strong>
-          <p>Refresh the page or check your internet connection before trying again. </p>
-        </div>,
-        { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
-      )
+import { networkErrorToast } from '../layoutElements/networkErrorToast'
 
 export const ThreadContext = createContext<{
   updateCommentsData: () => Promise<void>
@@ -81,7 +73,7 @@ export const ThreadContextProvider = ({
       onSuccess()
     } catch (error) {
       console.error(error)
-      postErrorToast()
+      networkErrorToast('failed to post comment.')
     }finally {
       setIsLoading(false)
     }
