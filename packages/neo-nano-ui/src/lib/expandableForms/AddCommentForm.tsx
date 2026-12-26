@@ -31,18 +31,19 @@ const AddCommentForm = ({
   const _onSubmit: SubmitHandler<Inputs> = async () => {
     if (isLoading) return
     if (plainText.trim()) {
-      await postComment(plainText, richText)
-      reset()
-      setRichText('')
-      setPlainText('')
-      afterSubmit()
+      await postComment(plainText, richText, () => {
+        reset()
+        setRichText('')
+        setPlainText('')
+        afterSubmit()
+      })
     } else {
       setErrorText("Can't post an empty comment.")
     }
   }
 
   return (
-    <div ref={(node) => node?.scrollIntoView?.({behavior: "smooth", block:"end"})}>
+    <div ref={(node) => node?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })}>
       <form className={formClasses.form} onSubmit={handleSubmit(_onSubmit)}>
         <Column>
           {errorText && <span>{errorText}</span>}
@@ -63,15 +64,15 @@ export const ExpandableAddCommentForm = () => {
 
   return (
     <div>
-      <FloatingActionButton onClick={() => setIsOpen(true)} text={'Add Comment'} icon={faAdd} visible={!isOpen}/>
+      <FloatingActionButton onClick={() => setIsOpen(true)} text={'Add Comment'} icon={faAdd} visible={!isOpen} />
       {isOpen && <AddCommentForm afterSubmit={() => setIsOpen(false)} />}
     </div>
   )
 }
 
 export const ReplyToCommentForm = () => {
-  const {comment, author} = useCommentCardContext()
-  const {cancelAction} = useCommentActionContext()
+  const { comment, author } = useCommentCardContext()
+  const { cancelAction } = useCommentActionContext()
 
   return (
     <AddCommentForm

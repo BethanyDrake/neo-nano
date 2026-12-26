@@ -22,7 +22,7 @@ export const ThreadContext = createContext<{
   totalComments: number
   isLoading: boolean
   isLocked: boolean
-  postComment: (plainText: string, richText: string) => Promise<void>
+  postComment: (plainText: string, richText: string, onSuccess: ()=> void) => Promise<void>
 }>({
   updateCommentsData: () => Promise.resolve(),
   commentsData: [],
@@ -71,13 +71,14 @@ export const ThreadContextProvider = ({
     [_update],
   )
 
-  const postComment = useCallback(async (plainText: string, richText: string) => {
+  const postComment = useCallback(async (plainText: string, richText: string, onSuccess: () => void) => {
     // add comment, then go to the last page
     setIsLoading(true)
     try {
       await addThreadComment(threadId, plainText, richText)
       const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
       onPageChange(newLastPage)
+      onSuccess()
     } catch (error) {
       console.error(error)
       postErrorToast()
