@@ -9,6 +9,7 @@ import { Disclosure, DisclosureButton, DisclosurePanel, useClose } from '@headle
 import disclosureStyles from '@/lib/styles/disclosure.module.css'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCaretRight } from '@fortawesome/free-solid-svg-icons'
+import { networkErrorToast } from '@/lib/layoutElements/networkErrorToast'
 
 type Inputs = {
   startTime: string
@@ -29,6 +30,7 @@ const SchedulerForm = ({ onScheduled }: { onScheduled: () => void }) => {
       reset()
       onScheduled()
     },
+    onError: () => networkErrorToast('failed to create sprint.')
   })
 
   return (
