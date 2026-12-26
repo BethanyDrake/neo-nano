@@ -57,6 +57,7 @@ export const TopicContextProvider = ({
         })
         queryClient.invalidateQueries({ queryKey: ['topic-threads', topicId] })
         setCurrentPage(1)
+        document.body.scrollTop = document.documentElement.scrollTop = 0;
         onSuccess()
       } catch {
         networkErrorToast('failed to create thread.')
