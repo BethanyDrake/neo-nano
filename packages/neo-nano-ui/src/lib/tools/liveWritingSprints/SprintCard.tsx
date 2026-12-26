@@ -8,6 +8,7 @@ import { faPerson, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useMyUpcomingLiveSprints } from './useMyUpcomingSprints'
+import { networkErrorToast } from '@/lib/layoutElements/networkErrorToast'
 
 export type UpcomingLiveSprint = Omit<Sprint, 'visibility'> & { participants: number }
 export type PastLiveSprint = Omit<Sprint, 'visibility'> & { participants: number }
@@ -20,6 +21,7 @@ export const UpcomingSprintCard = ({ id, startTime, durationSeconds, participant
   const { data: myUpcomingLiveSprints, refetch, isFetching } = useMyUpcomingLiveSprints()
   const { mutate: doRegister, isPending } = useMutation({
     mutationFn: () => registerForPublicSprint(id),
+    onError: () => networkErrorToast('failed to join sprint.'),
     onSuccess: () => {
       refetch()
     },

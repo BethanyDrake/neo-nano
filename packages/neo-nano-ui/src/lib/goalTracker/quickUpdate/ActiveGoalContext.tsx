@@ -10,6 +10,7 @@ import { startOfToday } from 'date-fns'
 import { createContext, PropsWithChildren, useContext, useMemo } from 'react'
 import { changeAtIndex } from '../recordUtils'
 import { useIsLoggedIn } from '@/lib/hooks/useIsLoggedIn'
+import { networkErrorToast } from '@/lib/layoutElements/networkErrorToast'
 
 const ActiveGoalContext = createContext<{
   activeGoal?: Goal | null
@@ -60,6 +61,7 @@ export const ActiveGoalProviderInner = ({ children }: PropsWithChildren) => {
       context.client.resetQueries({queryKey: ['my-goals']})
       context.client.invalidateQueries({queryKey: ['active-goal']})
     },
+     onError: () => networkErrorToast('failed to update progress.'),
   })
 
   const { mutate: addToTodaysTotal, status: addToTodaysTotalStatus } = useMutation({
@@ -79,6 +81,8 @@ export const ActiveGoalProviderInner = ({ children }: PropsWithChildren) => {
       context.client.invalidateQueries({queryKey: ['my-goals']})
       context.client.invalidateQueries({queryKey: ['active-goal']})
     },
+    onError: () => networkErrorToast('failed to update progress.'),
+   
   })
 
   const value = useMemo(() => {

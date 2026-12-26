@@ -41,18 +41,17 @@ const CreateThreadForm = ({ onSubmit }: { onSubmit: () => void }) => {
       commentRichText: richText,
       commentText: plainText,
     }
-    createThread(body).then(() => {
+    createThread(body, () => {
       reset()
       onSubmit()
       setRichText('')
       setPlainText('')
-    }).finally(() => {
-      setIsLoading(false)
     })
+    setIsLoading(false)
   }
 
   return (
-    <div className={styles.container} ref={(node) => node?.scrollIntoView?.({behavior: "smooth"})}>
+    <div className={styles.container} ref={(node) => node?.scrollIntoView?.({ behavior: 'smooth' })}>
       <form className={formClasses.form} onSubmit={handleSubmit(_onSubmit)}>
         <Column>
           <Row alignItems="center" justifyContent="left">

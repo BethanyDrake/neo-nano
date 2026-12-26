@@ -11,7 +11,7 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useStopwatch, useTimer } from 'react-timer-hook'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import useSound from 'use-sound'
 import sprintTimerImage from './sprint-timer.png'
 import { PausePlayToggle } from '../PausePlayToggle'
@@ -274,7 +274,6 @@ const InnerTimer = () => {
       </Centered>
       {sprintLog && <SprintTable sprints={sprintLog} />}
   {sprintLog && <SprintChart sprints={sprintLog} />}
-      <ToastContainer />
     </>
   )
 }

@@ -20,6 +20,7 @@ import { ActiveGoalProvider } from '@/lib/goalTracker/quickUpdate/ActiveGoalCont
 import { UserContextProvider } from '@/lib/context/UserContext'
 import { NewAwardModalProvider } from '@/lib/awards/NewAwardModal'
 import { LiveSprintModal } from '@/lib/tools/liveWritingSprints/LiveSprintModal'
+import { ToastContainer } from 'react-toastify'
 
 // Prevent fontawesome from adding its CSS since we did it manually above:
 config.autoAddCss = false
@@ -59,6 +60,7 @@ export default async function RootLayout({
                     <NavBar />
                     <div className={navBarStyles.belowNav}>{children}</div>
                     <LiveSprintModal/>
+                    <ToastContainer/>
                   </ModalContextProvider> 
                 </ActiveGoalProvider>
               </NewAwardModalProvider>

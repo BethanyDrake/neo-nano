@@ -12,8 +12,8 @@ import './UpdateWordCount.css'
 import { toCumulative } from './recordUtils'
 import { updateRecordsUtil } from './updateRecordsUtil'
 import { getChallengeEndDate } from '../serverFunctions/goals/goalUtils'
-import { ToastContainer, toast } from 'react-toastify'
 import { useMutation } from '@tanstack/react-query'
+import { networkErrorToast } from '../layoutElements/networkErrorToast'
 const isSameDay = (a: Date, b: Date) => {
   return differenceInCalendarDays(a, b) === 0
 }
@@ -44,7 +44,6 @@ export const UpdateWordCount = ({
 
   const { mutate: _updateGoalProgress, isPending } = useMutation({
     mutationFn: async (newRecords: Record[]) => {
-      console.log('_updateGoalProgress')
 
       const { claimedAwards } = await updateGoalProgress({ id, records: newRecords })
       if (claimedAwards.length > 0) {
@@ -54,20 +53,13 @@ export const UpdateWordCount = ({
     },
     onError: (error) => {
       console.error(error)
-      toast(
-        <div>
-          <strong>Error: failed to update progress.</strong>
-          <p>Refresh the page or check your internet connection before trying again. </p>
-        </div>,
-        { position: 'bottom-center', hideProgressBar: true, type: 'error', closeOnClick: true, autoClose: false },
-      )
+      networkErrorToast('failed to update progress')
     },
   })
 
 
   const updateRecord = useCallback(
     (day: number, newValue: number) => {
-      console.log('updateRecord')
       const sanitisedValue = isNaN(newValue) ? 0 : newValue
       const newRecords = updateRecordsUtil(day, sanitisedValue, records, isCumulative)
       if (newRecords[day] !== records[day]) {
@@ -132,7 +124,6 @@ export const UpdateWordCount = ({
       >
         Save
       </BasicButton>
-      <ToastContainer />
     </Column>
   )
 }

@@ -6,7 +6,7 @@ import { getTodaysProgress } from '@/lib/goalTracker/recordUtils'
 import { track } from '@vercel/analytics'
 import { plural1 } from '@/lib/misc'
 import { BasicButton } from '@/lib/buttons/BasicButton'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 
 export const UpdateActiveGoal = ({
   goal,
@@ -74,7 +74,6 @@ export const UpdateActiveGoal = ({
           )}
         </Column>
       </Column>
-       <ToastContainer />
     </div>
   )
 }

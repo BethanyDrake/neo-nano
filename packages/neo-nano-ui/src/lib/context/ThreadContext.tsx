@@ -4,6 +4,7 @@ import { CommentCardDataEntry } from '../commentCards/CommentCard'
 import { COMMENTS_PER_PAGE } from '../misc'
 import { addThreadComment } from '../serverFunctions/forum/addThreadComment'
 import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithComments'
+import { networkErrorToast } from '../layoutElements/networkErrorToast'
 
 export const ThreadContext = createContext<{
   updateCommentsData: () => Promise<void>
@@ -13,7 +14,7 @@ export const ThreadContext = createContext<{
   totalComments: number
   isLoading: boolean
   isLocked: boolean
-  postComment: (plainText: string, richText: string) => Promise<void>
+  postComment: (plainText: string, richText: string, onSuccess: ()=> void) => Promise<void>
 }>({
   updateCommentsData: () => Promise.resolve(),
   commentsData: [],
@@ -62,12 +63,21 @@ export const ThreadContextProvider = ({
     [_update],
   )
 
-  const postComment = useCallback(async (plainText: string, richText: string) => {
+  const postComment = useCallback(async (plainText: string, richText: string, onSuccess: () => void) => {
     // add comment, then go to the last page
     setIsLoading(true)
-    await addThreadComment(threadId, plainText, richText)
-    const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
-    onPageChange(newLastPage)
+    try {
+      await addThreadComment(threadId, plainText, richText)
+      const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
+      onPageChange(newLastPage)
+      onSuccess()
+    } catch (error) {
+      console.error(error)
+      networkErrorToast('failed to post comment.')
+    }finally {
+      setIsLoading(false)
+    }
+   
   }, [onPageChange, threadId, totalComments])
 
 

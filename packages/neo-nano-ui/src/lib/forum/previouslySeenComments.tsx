@@ -7,8 +7,12 @@ const PREVIOUSLY_SEEN_TOPIC_THREADS = 'previously-seen-topic-threads'
 
 const getLocalStorageObject = (key: string) => {
   const s = window.localStorage.getItem(key)
-  const o = s ? JSON.parse(s) : {}
-  return o
+  try {
+    const o = s ? JSON.parse(s) : {}
+    return o
+  } catch {
+    return {}
+  }
 }
 
 const setLocalStorageObject = (key: string, object: Record<string, unknown>) => {
