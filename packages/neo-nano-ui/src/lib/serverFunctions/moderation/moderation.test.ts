@@ -26,10 +26,10 @@ describe('moderation', () => {
     createdThreadId = await createThread(buildCreateThreadPayload())
   })
   test('flag then confirm a comment', async () => {
-    const comment = await addThreadComment(createdThreadId, 'Some text', 'Some rich text')
-    await flagComment({ comment: comment.id, reason: 'harrassment', details: 'Some details.' })
+    const { createdComment } = await addThreadComment(createdThreadId, 'Some text', 'Some rich text')
+    await flagComment({ comment: createdComment.id, reason: 'harrassment', details: 'Some details.' })
     const flaggedComments = await getFlaggedComments()
-    expect(flaggedComments[0].comment.id).toEqual(comment.id)
+    expect(flaggedComments[0].comment.id).toEqual(createdComment.id)
     expect(flaggedComments[0].flag.reviewedBy).toEqual(null)
     expect(flaggedComments[0].flag.reviewOutcome).toEqual(null)
 
@@ -40,14 +40,14 @@ describe('moderation', () => {
     await confirmFlag(flaggedComments[0].flag.id)
 
     const updatedFlaggedComments = await getFlaggedComments()
-    expect(updatedFlaggedComments[0].comment.id).toEqual(comment.id)
+    expect(updatedFlaggedComments[0].comment.id).toEqual(createdComment.id)
     expect(updatedFlaggedComments[0].flag.reviewedBy).toEqual(mod)
     expect(updatedFlaggedComments[0].flag.reviewOutcome).toEqual('confirmed')
   })
 
   test('flag then refute a comment', async () => {
-    const comment = await addThreadComment(createdThreadId, 'Some text', 'Some rich text')
-    await flagComment({ comment: comment.id, reason: 'harrassment', details: 'Some details.' })
+    const { createdComment } = await addThreadComment(createdThreadId, 'Some text', 'Some rich text')
+    await flagComment({ comment: createdComment.id, reason: 'harrassment', details: 'Some details.' })
 
     const mod = await addUser({ displayName: 'Moderator Name', role: 'moderator' })
     vi.mocked(getUserId).mockResolvedValue(mod)
@@ -55,7 +55,7 @@ describe('moderation', () => {
     await refuteFlag((await getFlaggedComments())[0].flag.id)
 
     const updatedFlaggedComments = await getFlaggedComments()
-    expect(updatedFlaggedComments[0].comment.id).toEqual(comment.id)
+    expect(updatedFlaggedComments[0].comment.id).toEqual(createdComment.id)
     expect(updatedFlaggedComments[0].flag.reviewedBy).toEqual(mod)
     expect(updatedFlaggedComments[0].flag.reviewOutcome).toEqual('overruled')
   })

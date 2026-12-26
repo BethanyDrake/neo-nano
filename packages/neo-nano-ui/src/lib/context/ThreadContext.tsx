@@ -7,7 +7,10 @@ import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithCom
 import { networkErrorToast } from '../layoutElements/networkErrorToast'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-type MutateFn = ({plainText, richText}: {plainText: string, richText: string}, {onSuccess}:{onSuccess: () => void}) => void
+type MutateFn = (
+  { plainText, richText }: { plainText: string; richText: string },
+  { onSuccess }: { onSuccess: () => void },
+) => void
 
 export const ThreadContext = createContext<{
   updateCommentsData: () => Promise<unknown>
@@ -47,8 +50,9 @@ export const ThreadContextProvider = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(initialPage ?? 1)
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, refetch, isFetching } = useQuery({
     queryKey: ['thread-with-comments', currentPage],
+    placeholderData: currentPage === 1 ? {isLocked: initialIsLocked, commentCards: initialComments, totalComments: initialTotalComments}: undefined,
     queryFn: async () => {
       const response = await getThreadWithComments(threadId, currentPage)
       return {
@@ -60,11 +64,7 @@ export const ThreadContextProvider = ({
     refetchOnMount: true,
   })
 
-  const { isLocked, commentCards, totalComments } = data ?? {
-    isLocked: initialIsLocked,
-    commentCards: initialComments,
-    totalComments: initialTotalComments,
-  }
+  const { isLocked, commentCards, totalComments } = data ?? {isLocked: false, commentCards: [], totalComments: 0}
 
   const onPageChange = useCallback(async (page: number) => {
     setCurrentPage(page)
@@ -73,12 +73,14 @@ export const ThreadContextProvider = ({
   const { mutate: postComment, isPending: isPostingComment } = useMutation({
     // add comment, then go to the last page
     mutationFn: async ({ plainText, richText }: { plainText: string; richText: string }) => {
-      await addThreadComment(threadId, plainText, richText)
+      const {totalComments} = await addThreadComment(threadId, plainText, richText)
+      return totalComments
     },
-    onSuccess: () => {
-      const newLastPage = Math.ceil((totalComments + 1) / COMMENTS_PER_PAGE)
+    onSuccess: (totalComments, _1, _2, { client }) => {
+      const newLastPage = Math.ceil((totalComments) / COMMENTS_PER_PAGE)
+      console.log({ newLastPage })
+      client.invalidateQueries({ queryKey: ['thread-with-comments', newLastPage] })
       setCurrentPage(newLastPage)
-      refetch()
     },
     onError: () => networkErrorToast('failed to post comment.'),
   })
@@ -90,7 +92,7 @@ export const ThreadContextProvider = ({
       currentPage,
       onPageChange,
       totalComments,
-      isLoading: isLoading || isPostingComment,
+      isLoading: isFetching || isPostingComment,
       postComment,
       isLocked,
     }
@@ -100,7 +102,7 @@ export const ThreadContextProvider = ({
     currentPage,
     onPageChange,
     totalComments,
-    isLoading,
+    isFetching,
     isPostingComment,
     postComment,
     isLocked,

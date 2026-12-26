@@ -14,6 +14,8 @@ vi.mock('@/lib/serverFunctions/forum/getThreadWithComments')
 describe('<AddCommentForm />', () => {
   test('add a comment', async () => {
     // @ts-expect-error test file
+    vi.mocked(addThreadComment).mockResolvedValue({ totalComments: 2 })
+    // @ts-expect-error test file
     vi.mocked(getThreadWithComments).mockResolvedValue({ totalComments: 0, commentCardDataEntries: [] })
     const { getByRole, queryByRole, findByTestId, findByRole } = render(
       <ThreadContextProvider
@@ -29,7 +31,6 @@ describe('<AddCommentForm />', () => {
     fireEvent.click(getByRole('button', { name: 'Add Comment' }))
     fireEvent.input(await findByTestId('mock-rich-text-editor'), { target: { value: 'Some comment.' } })
     fireEvent.click(await findByRole('button', { name: 'Post!' }))
-    
 
     await waitFor(() => {
       expect(addThreadComment).toHaveBeenCalledWith('thread-id', 'Some comment.', '<p>Some comment.</p>')
@@ -66,6 +67,8 @@ describe('<AddCommentForm />', () => {
   })
 
   test('reply to an existing comment', async () => {
+    // @ts-expect-error test file
+    vi.mocked(addThreadComment).mockResolvedValue({ totalComments: 2 })
     // @ts-expect-error test file
     vi.mocked(getThreadWithComments).mockResolvedValue({ totalComments: 0, commentCardDataEntries: [] })
     const cancelAction = vi.fn()

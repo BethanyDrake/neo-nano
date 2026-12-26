@@ -23,43 +23,40 @@ describe('updateReviewStatus', () => {
     await addTopic()
     const authorId = await addUser({ displayName: 'Author Name' })
     vi.mocked(getUserId).mockResolvedValue(authorId)
-    createdThread = (await createThread(buildCreateThreadPayload()))
+    createdThread = await createThread(buildCreateThreadPayload())
   })
   test('a comment with no flags has null removal status', async () => {
-    const comment = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
-    const updatedComment = await getComment(comment.id)
+    const {createdComment} = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
+    const updatedComment = await getComment(createdComment.id)
     expect(updatedComment.reviewStatus).toEqual(null)
-   
   })
 
-
-   test('a flagged comment has a pending reviw status', async () => {
-    const comment = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
-    await flagComment({comment: comment.id, reason: 'other', details: ''})
-    const updatedComment = await getComment(comment.id)
+  test('a flagged comment has a pending reviw status', async () => {
+    const { createdComment } = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
+    await flagComment({ comment: createdComment.id, reason: 'other', details: '' })
+    const updatedComment = await getComment(createdComment.id)
     expect(updatedComment.reviewStatus).toEqual('pending_review')
   })
 
   test('confirmed inapproprate comment', async () => {
-    const comment = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
-    await flagComment({comment: comment.id, reason: 'other', details: ''})
+    const {createdComment} = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
+    await flagComment({ comment: createdComment.id, reason: 'other', details: '' })
     const flaggedComments = await getFlaggedComments()
-        vi.mocked(getIsModerator).mockResolvedValue(true)
-    await confirmFlag(flaggedComments.find((commentFlag) => commentFlag.comment.id === comment.id)!.flag.id)
-    const updatedComment = await getComment(comment.id)
-    
+    vi.mocked(getIsModerator).mockResolvedValue(true)
+    await confirmFlag(flaggedComments.find((commentFlag) => commentFlag.comment.id === createdComment.id)!.flag.id)
+    const updatedComment = await getComment(createdComment.id)
+
     expect(updatedComment.reviewStatus).toEqual('confirmed_inappropriate')
   })
 
-   test('refuted flag', async () => {
-    const comment = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
-    await flagComment({comment: comment.id, reason: 'other', details: ''})
+  test('refuted flag', async () => {
+    const { createdComment } = await addThreadComment(createdThread.id, 'Some text', 'Some rich text')
+    await flagComment({ comment: createdComment.id, reason: 'other', details: '' })
     const flaggedComments = await getFlaggedComments()
-        vi.mocked(getIsModerator).mockResolvedValue(true)
-    await refuteFlag(flaggedComments.find((commentFlag) => commentFlag.comment.id === comment.id)!.flag.id)
-    const updatedComment = await getComment(comment.id)
-    
+    vi.mocked(getIsModerator).mockResolvedValue(true)
+    await refuteFlag(flaggedComments.find((commentFlag) => commentFlag.comment.id === createdComment.id)!.flag.id)
+    const updatedComment = await getComment(createdComment.id)
+
     expect(updatedComment.reviewStatus).toEqual(null)
   })
-
 })
