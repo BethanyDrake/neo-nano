@@ -6,20 +6,20 @@ import { clearDb } from '@/tests/utils/clearDb'
 import { getThreadSummaries } from './getThreads'
 import { buildCreateThreadPayload } from './createThread.builders'
 import { getThreadWithComments } from './getThreadWithComments'
-import { deleteComment } from './addThreadComment'
+import { deleteComment } from './commentOperations'
 // @vitest-environment node
 vi.mock('../_utils/getUserIdFromSession')
 
 describe('createThread', () => {
   beforeEach(async () => {
     await clearDb()
+    await addCategory()
+    await addTopic()
   })
 
   test('create a thread and an initial comment', async () => {
     const authorId = await addUser({ displayName: 'Author Name' })
     vi.mocked(getUserId).mockResolvedValue(authorId)
-    await addCategory()
-    await addTopic()
     await createThread({
       title: 'Thread Title',
       topic: GENERAL_TOPIC,

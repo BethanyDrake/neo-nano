@@ -2,7 +2,7 @@
 import { createContext, PropsWithChildren, useCallback, useContext, useMemo, useState } from 'react'
 import { CommentCardDataEntry } from '../commentCards/CommentCard'
 import { COMMENTS_PER_PAGE } from '../misc'
-import { addThreadComment } from '../serverFunctions/forum/addThreadComment'
+import { addThreadComment } from '../serverFunctions/forum/commentOperations'
 import { networkErrorToast } from '../layoutElements/networkErrorToast'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { fetchThreadData, fetchThreadData_queryKey } from './fetchThreadData'

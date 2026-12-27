@@ -4,7 +4,7 @@ import { addCategory, addComment, addThread, addTopic, addUser, GENERAL_TOPIC } 
 import { searchComments } from './searchComments'
 import { flagComment } from '../../moderation/flagComment'
 import { getUserId } from '../../_utils/getUserIdFromSession'
-import { deleteComment } from '../addThreadComment'
+import { deleteComment } from '../commentOperations'
 vi.mock('../../_utils/getUserIdFromSession')
 
 describe('searchComments', () => {

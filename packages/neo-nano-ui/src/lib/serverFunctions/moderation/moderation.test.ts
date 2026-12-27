@@ -1,7 +1,7 @@
 import { clearDb } from '@/tests/utils/clearDb'
 import { addCategory, addTopic, addUser, GENERAL_TOPIC } from '@/tests/utils/fillDb'
 import { createThread, CreateThreadPayload } from '../forum/createThread'
-import { addThreadComment } from '../forum/addThreadComment'
+import { addThreadComment } from '../forum/commentOperations'
 import { getThreadSummaries } from '../forum/getThreads'
 import { getUserId } from '../_utils/getUserIdFromSession'
 import { flagComment } from './flagComment'

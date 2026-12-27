@@ -3,7 +3,7 @@ import { addCategory, addComment, addThread, addTopic, addUser } from '@/tests/u
 import { getExternalId, getUserId } from '../_utils/getUserIdFromSession'
 import { vi } from 'vitest'
 import { getMyThreads } from './getMyThreads'
-import { deleteComment } from './addThreadComment'
+import { deleteComment } from './commentOperations'
 import { flagComment } from '../moderation/flagComment'
 // @vitest-environment node
 

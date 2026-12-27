@@ -1,14 +1,14 @@
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { ExpandableAddCommentForm, ReplyToCommentForm } from './AddCommentForm'
 import { ThreadContextProvider } from '../context/ThreadContext'
-import { addThreadComment } from '@/lib/serverFunctions/forum/addThreadComment'
+import { addThreadComment } from '@/lib/serverFunctions/forum/commentOperations'
 import { getThreadWithComments } from '../serverFunctions/forum/getThreadWithComments'
 import { vi } from 'vitest'
 import { buildCommentDataEntry, CommentActionContext, CommentCardContext } from '../commentCards/CommentCard'
 import { wrap } from 'souvlaki'
 import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
 
-vi.mock('@/lib/serverFunctions/forum/addThreadComment')
+vi.mock('@/lib/serverFunctions/forum/commentOperations')
 vi.mock('@/lib/serverFunctions/forum/getThreadWithComments')
 
 describe('<AddCommentForm />', () => {
