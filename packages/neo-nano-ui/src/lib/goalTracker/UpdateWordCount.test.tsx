@@ -11,7 +11,7 @@ import { withNewAwardModal } from '@/tests/utils/withNewAwardModal'
 import { toast } from 'react-toastify'
 import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
 vi.mock('@/lib/serverFunctions/goals/updateGoalProgress')
-
+vi.mock('@/lib/serverFunctions/goals/getMyGoals')
 vi.mock('react-toastify')
 
 describe('<UpdateWordCount />', () => {

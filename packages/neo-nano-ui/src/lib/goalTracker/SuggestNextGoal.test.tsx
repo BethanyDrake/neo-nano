@@ -14,6 +14,8 @@ vi.mock('@/lib/challenges')
 vi.mock('@/lib/serverFunctions/goals/joinCurrentChallenge')
 vi.mock('@/lib/modals/ModalContext')
 vi.mock('@/lib/hooks/useIsLoggedIn')
+vi.mock('@/lib/serverFunctions/goals/getMyGoals')
+
 describe('SuggestNextGoal', () => {
 
   beforeEach(() => {
