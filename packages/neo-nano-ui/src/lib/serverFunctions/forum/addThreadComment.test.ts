@@ -1,38 +1,19 @@
-import { addCategory, addTopic, addUser, GENERAL_TOPIC } from '@/tests/utils/fillDb'
+import { addCategory, addTopic, addUser } from '@/tests/utils/fillDb'
 import { createThread } from './createThread'
 import { getUserId } from '../_utils/getUserIdFromSession'
 import { vi } from 'vitest'
 import { clearDb } from '@/tests/utils/clearDb'
 import { getThreadWithComments } from './getThreadWithComments'
 import { addThreadComment, deleteComment, updateComment } from './addThreadComment'
-import { getThreadSummaries } from './getThreads'
+import { buildCreateThreadPayload } from './createThread.builders'
 // @vitest-environment node
 vi.mock('../_utils/getUserIdFromSession')
 
-const buildCreateThreadPayload = () => ({
-  title: 'Thread Title',
-  topic: GENERAL_TOPIC,
-  commentText: 'Some comment text.',
-  commentRichText: '<p>Some comment text.</p>',
-})
-
-describe('createThread', () => {
+describe('addThreadComment', () => {
   beforeEach(async () => {
     await clearDb()
     await addCategory()
     await addTopic()
-  })
-  test('create thread then delete the initial comment ', async () => {
-    const authorId = await addUser({ displayName: 'Author Name' })
-    vi.mocked(getUserId).mockResolvedValue(authorId)
-    const createdThread = await createThread(buildCreateThreadPayload())
-    const threadSummaries = await getThreadSummaries(GENERAL_TOPIC, 1)
-    expect(threadSummaries[0].removalStatus).toEqual(null)
-    const initialCommentId = (await getThreadWithComments(createdThread)).commentCardDataEntries[0].comment.id
-    console.log({ initialCommentId })
-    await deleteComment(initialCommentId)
-    const updatedThreadSummaries = await getThreadSummaries(GENERAL_TOPIC, 1)
-    expect(updatedThreadSummaries[0].removalStatus).toEqual('DELETED')
   })
 
   test('adding comment to thread returns the new total number of comments for the thread', async () => {
