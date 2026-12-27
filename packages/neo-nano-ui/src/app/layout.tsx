@@ -21,6 +21,7 @@ import { UserContextProvider } from '@/lib/context/UserContext'
 import { NewAwardModalProvider } from '@/lib/awards/NewAwardModal'
 import { LiveSprintModal } from '@/lib/tools/liveWritingSprints/LiveSprintModal'
 import { ToastContainer } from 'react-toastify'
+import { groupsFlag } from '@/lib/flags'
 
 // Prevent fontawesome from adding its CSS since we did it manually above:
 config.autoAddCss = false
@@ -46,6 +47,7 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const session = await auth0.getSession()
+  const isGroupsEnabled = (await groupsFlag()) as boolean
 
   return (
     <html lang="en">
@@ -57,7 +59,7 @@ export default async function RootLayout({
               <NewAwardModalProvider>
                 <ActiveGoalProvider>
                   <ModalContextProvider>
-                    <NavBar />
+                    <NavBar isGroupsEnabled={isGroupsEnabled}/>
                     <div className={navBarStyles.belowNav}>{children}</div>
                     <LiveSprintModal/>
                     <ToastContainer/>
