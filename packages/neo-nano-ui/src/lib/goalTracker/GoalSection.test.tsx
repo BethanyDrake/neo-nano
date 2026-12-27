@@ -6,6 +6,7 @@ import { isActive } from '../serverFunctions/goals/goalUtils'
 import { vi } from 'vitest'
 import { wrap } from 'souvlaki'
 import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
+import { getMyGoals } from '../serverFunctions/goals/getMyGoals'
 
 vi.mock('@/lib/serverFunctions/goals/setGoalVisibility')
 vi.mock('@/lib/serverFunctions/goals/deleteGoal')
@@ -18,6 +19,7 @@ describe('<GoalSection />', () => {
     vi.mocked(isActive).mockReturnValue(true)
     vi.mocked(deleteGoal).mockResolvedValue([])
     vi.mocked(setGoalVisibility).mockResolvedValue([])
+    vi.mocked(getMyGoals).mockResolvedValue([])
   })
   it('displays goal', () => {
     const { getByText } = render(
