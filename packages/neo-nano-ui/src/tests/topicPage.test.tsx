@@ -58,7 +58,6 @@ describe('<TopicPage />', () => {
       topic: { id: 'someTopic'},
       category: {},
     } as GetTopicReturn)
-     vi.mocked(createThread).mockResolvedValue({totalThreads: 0, threadSummaries:[]})
 
     const {getByTestId, getByRole, findByLabelText, findByText } = render(await TopicPage({params: Promise.resolve({"topic-id" : "someTopic"})}), {wrapper: wrap(withReactQueryClient())})
 

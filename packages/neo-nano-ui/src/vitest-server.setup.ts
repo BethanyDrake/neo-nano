@@ -15,3 +15,5 @@ vi.mock("next/navigation", () => ({
   useSearchParams: vi.fn(),
   redirect: vi.fn()
 }));
+
+vi.mock('ai')

@@ -10,7 +10,7 @@ import {
 import { getThreadWithComments } from './getThreadWithComments'
 import { clearDb } from '@/tests/utils/clearDb'
 import { createThread } from './createThread'
-import { deleteComment } from './addThreadComment'
+import { deleteComment } from './commentOperations'
 import { getUserId } from '../_utils/getUserIdFromSession'
 import { flagComment } from '../moderation/flagComment'
 

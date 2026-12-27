@@ -6,7 +6,7 @@ import formClasses from '@/lib/expandableForms/form.module.css'
 import styles from './expandableForm.module.css'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
-import { updateComment } from '../serverFunctions/forum/addThreadComment'
+import { updateComment } from '../serverFunctions/forum/commentOperations'
 import { useCommentActionContext, useCommentCardContext } from '../commentCards/CommentCard'
 import { useThreadContext } from '../context/ThreadContext'
 type Inputs = {

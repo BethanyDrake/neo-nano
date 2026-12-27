@@ -1,6 +1,6 @@
 import { LoadingButton } from '../buttons/BasicButton'
 import { useThreadContext } from '../context/ThreadContext'
-import { deleteComment } from '../serverFunctions/forum/addThreadComment'
+import { deleteComment } from '../serverFunctions/forum/commentOperations'
 import { useCommentActionContext, useCommentCardContext } from './CommentCard'
 
 export const DeleteCommentConfirmation = () => {

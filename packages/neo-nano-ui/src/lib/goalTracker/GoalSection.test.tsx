@@ -6,9 +6,12 @@ import { isActive } from '../serverFunctions/goals/goalUtils'
 import { vi } from 'vitest'
 import { wrap } from 'souvlaki'
 import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
+
 vi.mock('@/lib/serverFunctions/goals/setGoalVisibility')
 vi.mock('@/lib/serverFunctions/goals/deleteGoal')
-vi.mock('../serverFunctions/goals/goalUtils')
+vi.mock('@/lib/serverFunctions/goals/goalUtils')
+vi.mock('@/lib/serverFunctions/goals/getMyGoals')
+
 
 describe('<GoalSection />', () => {
   beforeEach(() => {

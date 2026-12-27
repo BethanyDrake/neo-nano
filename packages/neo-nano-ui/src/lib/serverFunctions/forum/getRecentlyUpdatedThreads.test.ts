@@ -2,7 +2,7 @@ import { clearDb } from "@/tests/utils/clearDb"
 import { getRecentlyUpdatedThreads } from "./getRecentlyUpdatedThreads"
 import { addCategory, addComment, addThread, addTopic, addUser } from "@/tests/utils/fillDb"
 import { flagComment } from "../moderation/flagComment"
-import { deleteComment } from "./addThreadComment"
+import { deleteComment } from "./commentOperations"
 import { getUserId } from "../_utils/getUserIdFromSession"
 
 vi.mock("../_utils/getUserIdFromSession")

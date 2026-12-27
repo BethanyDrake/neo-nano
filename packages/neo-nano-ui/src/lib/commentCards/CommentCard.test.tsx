@@ -3,14 +3,14 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 import { buildCommentDataEntry, CommentCard } from './CommentCard'
 import { useIsLoggedIn } from '../hooks/useIsLoggedIn'
 import { vi } from 'vitest'
-import { deleteComment, updateComment } from '../serverFunctions/forum/addThreadComment'
+import { deleteComment, updateComment } from '../serverFunctions/forum/commentOperations'
 import { wrap } from 'souvlaki'
 import { withUserContext } from '@/tests/utils/withUserContext'
 import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
 import { buildComment, buildCommentSnapshot } from '../types/forum.builders'
 vi.mock('@/lib/serverFunctions/moderation/flagComment')
 vi.mock('@/lib/hooks/useIsLoggedIn')
-vi.mock('@/lib/serverFunctions/forum/addThreadComment')
+vi.mock('@/lib/serverFunctions/forum/commentOperations')
 
 describe('<CommentCard />', () => {
   test('no flags', async () => {
