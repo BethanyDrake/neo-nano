@@ -36,8 +36,8 @@ jobs:
         - name: Lint
           run: yarn lint
         - name: Unit tests
-          run: yarn test
+          run: yarn test --coverage.enabled=false
         - name: Server tests
-          run: yarn workspace neo-nano-ui test-server
+          run: yarn workspace neo-nano-ui test-server --coverage.enabled=false
         - name: Build with Next.js
           run: yarn build
