@@ -25,6 +25,6 @@ export const createThread = async ({title, topic, commentText, commentRichText}:
     const createdCommentId = commentRows[0].id
     await autoReviewComment(createdCommentId, commentText)
 
-    return createdThreadId
+    return createdThreadId as string
 
 }
