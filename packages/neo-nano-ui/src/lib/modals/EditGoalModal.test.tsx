@@ -5,9 +5,14 @@ import { vi } from 'vitest'
 import { withReactQueryClient } from '@/tests/utils/withReactQueryClient'
 import { wrap } from 'souvlaki'
 import { withModalContext } from '@/tests/utils/withModalContext'
+import { getMyGoals } from '../serverFunctions/goals/getMyGoals'
 vi.mock('../serverFunctions/goals/updateGoal')
+vi.mock('@/lib/serverFunctions/goals/getMyGoals')
 
 describe('EditGoalModal', () => {
+  beforeEach(() => {
+    vi.mocked(getMyGoals).mockResolvedValue([])
+  })
   test('update title', async () => {
     vi.mocked(updateGoal).mockResolvedValue([])
     const { getByRole, queryByRole } = render(

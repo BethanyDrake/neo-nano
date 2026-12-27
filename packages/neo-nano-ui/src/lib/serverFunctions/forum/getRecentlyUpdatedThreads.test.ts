@@ -45,7 +45,6 @@ describe('getRecentlyUpdatedThreads', () => {
     vi.mocked(getUserId).mockResolvedValue(otherId)
     await deleteComment(commentToDelete)
     const result = await getRecentlyUpdatedThreads()
-    console.log(result)
     expect(result[0].totalComments).toEqual(3)
     expect(result[0].text).toEqual("Comment 1 text.")
     expect(result[0].authorDisplayName).toEqual("Someone")

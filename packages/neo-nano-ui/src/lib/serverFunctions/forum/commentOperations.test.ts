@@ -24,22 +24,45 @@ describe('commentOperations', () => {
       const { totalComments } = await addThreadComment(createdThread, '', '')
       expect(totalComments).toEqual(2)
     })
+    test('error case: add comment to non-existant thread', async () => {
+      const authorId = await addUser({ displayName: 'Author Name' })
+      vi.mocked(getUserId).mockResolvedValue(authorId)
+      await expect(addThreadComment('666', '', '')).rejects.toThrow(expect.objectContaining({ name: 'NeonDbError' }))
+    })
   })
 
   describe('delete comment', () => {
-    test("cannot delete someone else's comment", async () => {
+    test('deleting a comment clears its text, marks it as deleted, and creates a snapshot', async () => {
+      const authorId = await addUser({ displayName: 'Author Name' })
+      vi.mocked(getUserId).mockResolvedValue(authorId)
+      const createdThread = await createThread(buildCreateThreadPayload())
+      const { createdComment } = await addThreadComment(createdThread, 'old comment text', '<p>old comment text</p>')
+      await deleteComment(createdComment.id)
+      const { commentCardDataEntries } = await getThreadWithComments(createdThread)
+      expect(commentCardDataEntries[1].comment.text).toEqual('')
+      expect(commentCardDataEntries[1].comment.removalStatus).toEqual('DELETED')
+      expect(commentCardDataEntries[1].snapshots[0]).toEqual(
+        expect.objectContaining({
+          version: 0,
+          richText: '<p>old comment text</p>',
+          snapshotOf: parseInt(createdComment.id),
+          text: 'old comment text',
+        }),
+      )
+    })
+    test("error case: cannot delete someone else's comment", async () => {
       const authorId = await addUser({ displayName: 'Author Name' })
       const otherAuthorId = await addUser({ displayName: 'Other Name' })
       vi.mocked(getUserId).mockResolvedValue(authorId)
       const createdThread = await createThread(buildCreateThreadPayload())
       const { createdComment } = await addThreadComment(createdThread, '', '')
       vi.mocked(getUserId).mockResolvedValue(otherAuthorId)
-      expect(deleteComment(createdComment.id)).rejects.toThrow(new Error('comment not found'))
+      await expect(deleteComment(createdComment.id)).rejects.toThrow(new Error('comment not found'))
     })
   })
 
   describe('update comment', () => {
-    test('updating a comment creates a snapshot', async () => {
+    test('updating a comment modifies the text and creates a snapshot', async () => {
       const authorId = await addUser({ displayName: 'Author Name' })
       vi.mocked(getUserId).mockResolvedValue(authorId)
       const createdThread = await createThread(buildCreateThreadPayload())
@@ -58,14 +81,14 @@ describe('commentOperations', () => {
       )
     })
 
-    test("cannot update someone else's comment", async () => {
+    test("error case: cannot update someone else's comment", async () => {
       const authorId = await addUser({ displayName: 'Author Name' })
       const otherAuthorId = await addUser({ displayName: 'Other Name' })
       vi.mocked(getUserId).mockResolvedValue(authorId)
       const createdThread = await createThread(buildCreateThreadPayload())
       const { createdComment } = await addThreadComment(createdThread, '', '')
       vi.mocked(getUserId).mockResolvedValue(otherAuthorId)
-      expect(updateComment(createdComment.id, '', '')).rejects.toThrow(new Error('comment not found'))
+      await expect(updateComment(createdComment.id, '', '')).rejects.toThrow(new Error('comment not found'))
     })
   })
 })

@@ -7,8 +7,6 @@ vi.mock('@auth0/nextjs-auth0/server', () => ({
     Auth0Client: class { public getSession = vi.fn()}
 }))
 
-vi.mock('./lib/serverFunctions/moderation/autoReviewComment')
-
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),
   usePathname: vi.fn(),
@@ -17,3 +15,5 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock('ai')
+
+vi.mock('./lib/serverFunctions/moderation/isSpam', () => ({classifyComment: vi.fn().mockResolvedValue({ isInappropriate: false, confidence: 0, category: 'spam' })}))
