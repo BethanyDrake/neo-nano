@@ -2,6 +2,7 @@
 import camelcaseKeys from 'camelcase-keys'
 import { getQueryFunction } from '../_utils/getQueryFunction'
 import { getUserId } from '../_utils/getUserIdFromSession'
+import { getSingle } from '../_utils/getSingle'
 
 type Group = {
   id: string
@@ -31,7 +32,7 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
     WHERE id=${group_id}`
 
   await getQueryFunction()`INSERT INTO group_memberships (user_id, group_id, is_owner) 
-        VALUES (${user_id}, ${group_id}, false)`
+        VALUES (${user_id}, ${group_id}, true)`
 
   return group_id
 }
@@ -45,4 +46,13 @@ export const getGroupSummaries = async () => {
   FROM groups join group_memberships on groups.id = group_memberships.group_id
   GROUP BY groups.id`
   return rows.map((row) => camelcaseKeys(row)) as GroupSummary[]
+}
+
+export const getGroupData = async (id: string) => {
+const group = await getSingle('group', getQueryFunction()`SELECT groups.*, count(group_memberships.user_id)::int AS member_count 
+  FROM groups join group_memberships on groups.id = group_memberships.group_id
+  WHERE groups.id=${id}
+  GROUP BY groups.id
+  `)
+  return camelcaseKeys(group) as GroupSummary
 }

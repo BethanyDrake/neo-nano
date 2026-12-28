@@ -1,6 +1,6 @@
 import { addUser } from '@/tests/utils/fillDb'
 import { getUserId } from '../_utils/getUserIdFromSession'
-import { createGroup, getGroupSummaries } from './groupOperations'
+import { createGroup, getGroupData, getGroupSummaries } from './groupOperations'
 import { clearDb } from '@/tests/utils/clearDb'
 
 vi.mock('../_utils/getUserIdFromSession')
@@ -24,5 +24,21 @@ describe('group operations', () => {
 
       }),
     ])
+  })
+
+  test('create a group, then get it', async () => {
+    const owner = await addUser()
+    vi.mocked(getUserId).mockResolvedValue(owner)
+    const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
+    const groupData = await getGroupData(groupId)
+    expect(groupData).toEqual(
+      expect.objectContaining({
+        id: groupId,
+        title: 'Some title',
+        description: 'Some description',
+        topic: `group-${groupId}`,
+        memberCount: 1
+      }),
+    )
   })
 })
