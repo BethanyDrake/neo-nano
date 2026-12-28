@@ -6,7 +6,7 @@ import { getGroupData } from '@/lib/serverFunctions/groups/groupOperations'
 const breadcrumbItems = [{ href: '/groups', text: 'Groups' }]
   
 
-const GroupsPage = async ({ params }: { params: Promise<{ 'group-id': string }> }) => {
+const Page = async ({ params }: { params: Promise<{ 'group-id': string }> }) => {
   const groupId = (await params)['group-id']
   const {title, description} = await getGroupData(groupId)
   return (
@@ -21,4 +21,4 @@ const GroupsPage = async ({ params }: { params: Promise<{ 'group-id': string }> 
   )
 }
 
-export default GroupsPage
+export default Page
