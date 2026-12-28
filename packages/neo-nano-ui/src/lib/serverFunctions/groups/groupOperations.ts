@@ -36,9 +36,13 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
   return group_id
 }
 
+export type GroupSummary = Group & {
+      memberCount: number,
+}
+
 export const getGroupSummaries = async () => {
   const rows = await getQueryFunction()`SELECT groups.*, count(group_memberships.user_id)::int AS member_count 
   FROM groups join group_memberships on groups.id = group_memberships.group_id
   GROUP BY groups.id`
-  return rows.map((row) => camelcaseKeys(row))
+  return rows.map((row) => camelcaseKeys(row)) as GroupSummary[]
 }
