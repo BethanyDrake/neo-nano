@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [new URL('https://ytw3r4gan2ohteli.public.blob.vercel-storage.com/**')],
   },
+  experimental: {
+    serverActions: {
+      allowedOrigins: [process.env.VERCEL_URL ?? 'novel-november.com', `www.${process.env.VERCEL_URL ?? 'novel-november.com'}`],
+    },
+  },
 }
 
 export default nextConfig
