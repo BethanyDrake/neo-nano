@@ -2,7 +2,7 @@
 import styles from './NavBar.module.css'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBars, faChartColumn, faComment, faHammer, faPerson, faQuestion } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faChartColumn, faComment, faHammer, faPeopleGroup, faPerson, faQuestion } from '@fortawesome/free-solid-svg-icons'
 import Link from 'next/link'
 import { ModeratorOnly } from '../moderation/ModeratorOnly'
 import { Row } from '../layoutElements/flexLayouts'
@@ -30,7 +30,7 @@ const HiddenNavMenu = () => (
   </div>
 )
 
-export const NavMenu = () => {
+export const NavMenu = ({isGroupsEnabled}: {isGroupsEnabled: boolean}) => {
   return (
     <>
       <HiddenNavMenu />
@@ -83,6 +83,13 @@ export const NavMenu = () => {
                   </Row>
                 </MyMenuItem>
 
+                {isGroupsEnabled &&
+                <MyMenuItem href="/groups" close={close}>
+                  <Row justifyContent="space-between">
+                    <span>Groups</span> <FontAwesomeIcon icon={faPeopleGroup} />
+                  </Row>
+                </MyMenuItem>
+        }
                 <ModeratorOnly>
                   <MyMenuItem href="/moderation" close={close}>
                     Moderation

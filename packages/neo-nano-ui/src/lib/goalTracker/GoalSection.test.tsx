@@ -102,7 +102,7 @@ describe('<GoalSection />', () => {
       />,
     )
     expect(await findByRole('button', { name: 'make private' }))
-  })
+  }, 5_000)
 
   test('toggle cumulative/perday', async () => {
     const { getByRole } = render(

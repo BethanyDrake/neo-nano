@@ -19,6 +19,7 @@ SELECT categories.*,
   WHERE topics.category = categories.id
     GROUP BY topics.id) as TEMP) 
 FROM categories   
+WHERE categories.id!='groups'
   `
   return categories as CategorySummary[]
 }

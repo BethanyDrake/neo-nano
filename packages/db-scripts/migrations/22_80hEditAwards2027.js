@@ -12,7 +12,7 @@ const addAwards = async () => {
     ('Whole Day of Edits', 'Edited for 24 hours straight. Or with breaks.', 'https://ytw3r4gan2ohteli.public.blob.vercel-storage.com/badges/80h-edit/24h.png', 'minutes', 24*60, '2027-01-01', '2027-03-01'),
     ('Climbing the Stacks', 'Spent 40 hours fine-tuning a manuscript.', 'https://ytw3r4gan2ohteli.public.blob.vercel-storage.com/badges/80h-edit/40h.png', 'minutes', 40*60, '2027-01-01', '2027-03-01'),
     ('Stylistic Sixty', 'Spent 60 hours refining your style.', 'https://ytw3r4gan2ohteli.public.blob.vercel-storage.com/badges/80h-edit/60h.png', 'minutes', 60*60, '2027-01-01', '2027-03-01'),
-    ('Eighty Hour Edit', 'Completed the 2026 80 Hour Edit!', 'https://ytw3r4gan2ohteli.public.blob.vercel-storage.com/badges/80h-edit/80h.png', 'minutes', 80*60, '2027-01-01', '2027-03-01')
+    ('Eighty Hour Edit', 'Completed the 2027 80 Hour Edit!', 'https://ytw3r4gan2ohteli.public.blob.vercel-storage.com/badges/80h-edit/80h.png', 'minutes', 80*60, '2027-01-01', '2027-03-01')
     ;
  `
 
