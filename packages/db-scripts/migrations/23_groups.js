@@ -17,8 +17,9 @@ const addSpecialCategory = async () => {
 
 const setupGroups = async () => {
 
-  await sql`drop table if exists groups`
+
   await sql`drop table if exists group_memberships`
+  await sql`drop table if exists groups`
 
    await sql`create table groups (
  id bigint primary key GENERATED ALWAYS AS IDENTITY,
@@ -28,7 +29,7 @@ const setupGroups = async () => {
  topic varchar(128) REFERENCES topics(id)
  )`
 
- await sql`create table groups_memberships (
+ await sql`create table group_memberships (
   user_id bigint REFERENCES users(id),
   group_id bigint REFERENCES groups(id),
   is_owner boolean default false,
