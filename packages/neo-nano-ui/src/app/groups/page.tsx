@@ -1,4 +1,4 @@
-import { getGroupSummariesQuery } from '@/lib/groups/getGroupSummariesQuery'
+import { getGroupSummariesQuery } from '@/lib/groups/groupQueries'
 import { GroupsPage } from '@/lib/groups/GroupsPage'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 

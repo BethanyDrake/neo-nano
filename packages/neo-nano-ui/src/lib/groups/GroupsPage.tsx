@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Column } from '../layoutElements/flexLayouts'
 import { FullWidthPage } from '../layoutElements/FullWidthPage'
 import { CreateGroupModal } from '../modals/CreateGroupModal'
-import { getGroupSummariesQuery } from './getGroupSummariesQuery'
+import { getGroupSummariesQuery } from './groupQueries'
 import { GroupSummary } from '../serverFunctions/groups/groupOperations'
 import { GroupSummaryCard } from './GroupSummaryCard'
 
