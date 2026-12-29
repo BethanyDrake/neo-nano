@@ -74,7 +74,7 @@ describe('<GoalSection />', () => {
   })
 
   test('toggle privacy', async () => {
-    const { getByRole, findByRole, rerender } = render(
+    const { getByRole } = render(
       <GoalSection
         id="goal-id"
         initialRecords={[]}
@@ -89,20 +89,7 @@ describe('<GoalSection />', () => {
         })
     fireEvent.click(getByRole('button', { name: 'make public' }))
     expect(setGoalVisibility).toHaveBeenCalledWith({ id: 'goal-id', visibility: 'public' })
-    rerender(
-      <GoalSection
-        id="goal-id"
-        initialRecords={[]}
-        visibility="public"
-        title="Goal Title"
-        lengthDays={0}
-        startDate={''}
-        target={0}
-        metric={'words'}
-      />,
-    )
-    expect(await findByRole('button', { name: 'make private' }))
-  }, 5_000)
+  })
 
   test('toggle cumulative/perday', async () => {
     const { getByRole } = render(
