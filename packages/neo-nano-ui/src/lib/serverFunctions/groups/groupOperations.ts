@@ -4,6 +4,7 @@ import { getQueryFunction } from '../_utils/getQueryFunction'
 import { getUserId, isLoggedIn } from '../_utils/getUserIdFromSession'
 import { getSingle } from '../_utils/getSingle'
 import { Profile } from '@/lib/types/forum.types'
+import { createThread } from '../forum/createThread'
 
 export type Group = {
   id: string
@@ -28,12 +29,15 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
   const topicTitle = `Group ${group_id}`
   const topicDescription = `Chat for group ${group_id}`
 
-  const createdTopicRows = await getQueryFunction()`INSERT INTO topics (id, title, description, icon, category) values (
+  await getQueryFunction()`INSERT INTO topics (id, title, description, icon, category) values (
       ${topicId}, ${topicTitle}, ${topicDescription}, 'faPeopleGroup', 'groups')
       RETURNING id
    `
 
-  await getQueryFunction()`update groups set topic=${createdTopicRows[0].id}
+  await createThread({title: 'Main Chat', topic: topicId, commentText: `Main thread for group ${group_id}`, commentRichText: '',})
+   
+
+  await getQueryFunction()`update groups set topic=${topicId}
     WHERE id=${group_id}`
 
   await getQueryFunction()`INSERT INTO group_memberships (user_id, group_id, is_owner) 
@@ -90,5 +94,4 @@ export const joinGroup = async (id: string) => {
     await getQueryFunction()`INSERT INTO group_memberships (group_id, user_id, is_owner) values
     (${id}, ${user_id}, false)
     ON CONFLICT DO NOTHING`
-
 }

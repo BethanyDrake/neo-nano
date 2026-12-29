@@ -1,3 +1,4 @@
+import { getGroupComments } from "../serverFunctions/groups/addGroupComment";
 import { getGroupData, getGroupMembers, getGroupSummaries } from "../serverFunctions/groups/groupOperations";
 
 export const getGroupSummariesQuery = () => ({
@@ -7,10 +8,16 @@ export const getGroupSummariesQuery = () => ({
 
 export const getGroupDataQuery = (id:string) => ({
     queryFn: () => getGroupData(id),
-    queryKey: ['group', 'data', id],
+    queryKey: ['group', id,'data'],
 })
 
 export const getGroupMembersQuery = (id: string) => ({
     queryFn: () => getGroupMembers(id),
-    queryKey: ['group', 'members', id]
+    queryKey: ['group', id, 'members']
 })
+
+export const getGroupCommentsQuery = (id: string) => ({
+    queryFn: () => getGroupComments(id),
+    queryKey: ['group', id, 'comments']
+})
+
