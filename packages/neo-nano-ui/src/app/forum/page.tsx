@@ -45,8 +45,10 @@ const Forum = async () => {
       <QuickLink title={'My Threads'} icon={Icons.faUser} href={'forum/my-threads'}/>
       {categories.map(({ id, title, topics }) => {
         return (
-          <div key={id}>
-            <h2>{title}</h2>
+          <details key={id} open>
+            <summary>
+              <h2>{title}</h2>
+            </summary>
             {topics?.map(({ id, title, description, icon, total_threads, total_comments }) => {
               return <TopicCard
                 key={id} 
@@ -57,7 +59,7 @@ const Forum = async () => {
                 totalThreads={total_threads}
                 totalComments={total_comments} />
             })}
-          </div>
+          </details>
         )
       })}
     </FullWidthPage>
