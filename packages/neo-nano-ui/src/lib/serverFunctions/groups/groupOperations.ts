@@ -3,11 +3,16 @@ import camelcaseKeys from 'camelcase-keys'
 import { getQueryFunction } from '../_utils/getQueryFunction'
 import { getUserId } from '../_utils/getUserIdFromSession'
 import { getSingle } from '../_utils/getSingle'
+import { Profile } from '@/lib/types/forum.types'
 
-type Group = {
+export type Group = {
   id: string
   title: string
   description: string
+}
+
+export type GroupMember = Pick<Profile, 'displayName' | 'id'>& {
+    isOwner: boolean
 }
 
 export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => {
@@ -55,4 +60,21 @@ const group = await getSingle('group', getQueryFunction()`SELECT groups.*, count
   GROUP BY groups.id
   `)
   return camelcaseKeys(group) as GroupSummary
+}
+
+export const getGroupMembers = async (id: string) => {
+const members = await getQueryFunction()`SELECT users.display_name, users.id, group_memberships.is_owner
+ FROM group_memberships 
+   JOIN users on group_memberships.user_id=users.id
+   WHERE group_memberships.group_id=${id}
+  `
+  return members.map((member) => camelcaseKeys(member)) as GroupMember[]
+}
+
+export const joinGroup = async (id: string) => {
+    const user_id = await getUserId()
+    await getQueryFunction()`INSERT INTO group_memberships (group_id, user_id, is_owner) values
+    (${id}, ${user_id}, false)
+    ON CONFLICT DO NOTHING`
+
 }

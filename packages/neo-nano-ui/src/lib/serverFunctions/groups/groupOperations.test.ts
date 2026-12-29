@@ -1,6 +1,6 @@
 import { addUser } from '@/tests/utils/fillDb'
 import { getUserId } from '../_utils/getUserIdFromSession'
-import { createGroup, getGroupData, getGroupSummaries } from './groupOperations'
+import { createGroup, getGroupData, getGroupMembers, getGroupSummaries, joinGroup } from './groupOperations'
 import { clearDb } from '@/tests/utils/clearDb'
 
 vi.mock('../_utils/getUserIdFromSession')
@@ -40,5 +40,29 @@ describe('group operations', () => {
         memberCount: 1
       }),
     )
+  })
+
+  test('getGroupMembers',async () => {
+    const owner = await addUser({displayName: 'Alice'})
+    vi.mocked(getUserId).mockResolvedValue(owner)
+    const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
+    const groupMembers = await getGroupMembers(groupId)
+    expect(groupMembers).toEqual([{
+      displayName: 'Alice',
+      id: owner,
+      isOwner: true
+    }])
+  })
+
+  test('joinGroup', async () => {
+    const owner = await addUser({displayName: 'Alice'})
+    const member = await addUser({displayName: 'Alice'})
+    vi.mocked(getUserId).mockResolvedValue(owner)
+    const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
+    vi.mocked(getUserId).mockResolvedValue(member)
+    await joinGroup(groupId)
+
+    const groupMembers = await getGroupMembers(groupId)
+    expect(groupMembers).toHaveLength(2)
   })
 })
