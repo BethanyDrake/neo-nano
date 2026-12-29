@@ -1,4 +1,4 @@
-import { getGroupSummariesQuery, getMyGroupsQuery } from '@/lib/groups/groupQueries'
+import { getGroupSummariesQuery } from '@/lib/groups/groupQueries'
 import { GroupsPage } from '@/lib/groups/GroupsPage'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const Page = async () => {
    const queryClient = new QueryClient()
-   await Promise.allSettled([queryClient.fetchQuery(getGroupSummariesQuery()), queryClient.fetchQuery(getMyGroupsQuery())])
+   await Promise.allSettled([queryClient.fetchQuery(getGroupSummariesQuery())])
 
   return (
       <HydrationBoundary state={dehydrate(queryClient)}><GroupsPage /></HydrationBoundary>
