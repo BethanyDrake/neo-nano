@@ -15,6 +15,11 @@ export const getExternalId = async () => {
   return session.user.sub
 }
 
+export const isLoggedIn = async () => {
+  const session = await auth0.getSession()
+  return !!session
+}
+
 export const getUserId = async () => {
   const session = await auth0.getSession()
 

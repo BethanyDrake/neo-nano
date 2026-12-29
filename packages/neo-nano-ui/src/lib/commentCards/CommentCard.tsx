@@ -1,6 +1,5 @@
 'use client'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { ClientSideOnly } from '../ClientSideOnly'
 import { Comment, CommentSnapshot, Profile, RemovalSatus } from '@/lib/types/forum.types'
 import { Column, Row } from '../layoutElements/flexLayouts'

@@ -1,7 +1,7 @@
 'use server'
 import camelcaseKeys from 'camelcase-keys'
 import { getQueryFunction } from '../_utils/getQueryFunction'
-import { getUserId } from '../_utils/getUserIdFromSession'
+import { getUserId, isLoggedIn } from '../_utils/getUserIdFromSession'
 import { getSingle } from '../_utils/getSingle'
 import { Profile } from '@/lib/types/forum.types'
 
@@ -77,4 +77,13 @@ export const joinGroup = async (id: string) => {
     (${id}, ${user_id}, false)
     ON CONFLICT DO NOTHING`
 
+}
+
+export const getMyGroups = async () => {
+  if (!await isLoggedIn()) return []
+  const user_id = await getUserId()
+
+  const rows = await getQueryFunction()`SELECT group_id FROM group_memberships WHERE user_id=${user_id}`
+
+ return rows.map(({group_id}) => group_id) as string[]
 }
