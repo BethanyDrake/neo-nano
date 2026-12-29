@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Breadcrumbs } from '../Breadcrumbs'
 import { Column } from '../layoutElements/flexLayouts'
 import { FullWidthPage } from '../layoutElements/FullWidthPage'
-import { getGroupDataQuery, getGroupMembersQuery } from './groupQueries'
+import { getGroupDataQuery, getGroupMembersQuery, getGroupSummariesQuery, getMyGroupsQuery } from './groupQueries'
 import { MembersSection } from './MembersSection'
 import { ExtendableIconButton } from '../buttons/ExtendableIconButton'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
@@ -21,6 +21,8 @@ export const GroupPage = ({ groupId }: { groupId: string }) => {
     mutationFn: () => joinGroup(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries(getGroupMembersQuery(groupId))
+      queryClient.invalidateQueries(getGroupSummariesQuery())
+      queryClient.invalidateQueries(getMyGroupsQuery())
     },
   })
 
