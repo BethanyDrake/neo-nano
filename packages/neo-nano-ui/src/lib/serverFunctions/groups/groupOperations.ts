@@ -1,12 +1,18 @@
 'use server'
 import camelcaseKeys from 'camelcase-keys'
 import { getQueryFunction } from '../_utils/getQueryFunction'
-import { getUserId } from '../_utils/getUserIdFromSession'
+import { getUserId, isLoggedIn } from '../_utils/getUserIdFromSession'
+import { getSingle } from '../_utils/getSingle'
+import { Profile } from '@/lib/types/forum.types'
 
-type Group = {
+export type Group = {
   id: string
   title: string
   description: string
+}
+
+export type GroupMember = Pick<Profile, 'displayName' | 'id'>& {
+    isOwner: boolean
 }
 
 export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => {
@@ -31,7 +37,7 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
     WHERE id=${group_id}`
 
   await getQueryFunction()`INSERT INTO group_memberships (user_id, group_id, is_owner) 
-        VALUES (${user_id}, ${group_id}, false)`
+        VALUES (${user_id}, ${group_id}, true)`
 
   return group_id
 }
@@ -45,4 +51,39 @@ export const getGroupSummaries = async () => {
   FROM groups join group_memberships on groups.id = group_memberships.group_id
   GROUP BY groups.id`
   return rows.map((row) => camelcaseKeys(row)) as GroupSummary[]
+}
+
+export const getGroupData = async (id: string) => {
+const group = await getSingle('group', getQueryFunction()`SELECT groups.*, count(group_memberships.user_id)::int AS member_count 
+  FROM groups join group_memberships on groups.id = group_memberships.group_id
+  WHERE groups.id=${id}
+  GROUP BY groups.id
+  `)
+  return camelcaseKeys(group) as GroupSummary
+}
+
+export const getGroupMembers = async (id: string) => {
+const members = await getQueryFunction()`SELECT users.display_name, users.id, group_memberships.is_owner
+ FROM group_memberships 
+   JOIN users on group_memberships.user_id=users.id
+   WHERE group_memberships.group_id=${id}
+  `
+  return members.map((member) => camelcaseKeys(member)) as GroupMember[]
+}
+
+export const joinGroup = async (id: string) => {
+    const user_id = await getUserId()
+    await getQueryFunction()`INSERT INTO group_memberships (group_id, user_id, is_owner) values
+    (${id}, ${user_id}, false)
+    ON CONFLICT DO NOTHING`
+
+}
+
+export const getMyGroups = async () => {
+  if (!await isLoggedIn()) return []
+  const user_id = await getUserId()
+
+  const rows = await getQueryFunction()`SELECT group_id FROM group_memberships WHERE user_id=${user_id}`
+
+ return rows.map(({group_id}) => group_id) as string[]
 }

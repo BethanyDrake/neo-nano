@@ -1,6 +1,5 @@
 'use client'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { ClientSideOnly } from '../ClientSideOnly'
 import { Comment, CommentSnapshot, Profile, RemovalSatus } from '@/lib/types/forum.types'
 import { Column, Row } from '../layoutElements/flexLayouts'
@@ -16,6 +15,7 @@ import { CommentSnapshotView } from './CommentSnapshotView'
 import { DeleteCommentConfirmation } from './DeleteCommentConfirmation'
 import { useThreadContext } from '../context/ThreadContext'
 import { buildComment } from '../types/forum.builders'
+import { AuthorLink } from '../miscComponents/AuthorLink'
 
 const RichTextDisplay = dynamic(() => import('../richText/RichTextDisplay'), {
   ssr: false,
@@ -124,9 +124,7 @@ export const CommentCard = ({ comment, author, snapshots }: CommentCardDataEntry
               style={{ height: '1em', maxWidth: 'calc(100vw - 120px)' }}
             >
               <Row>
-                <Link className={classNames.authorLink} href={`/profile/${author.id}`}>
-                  {author.displayName}:
-                </Link>
+                <AuthorLink {...author} suffix=':' />
               </Row>
               <Row alignItems="center" style={{ translate: '26px' }}>
                 {!isLocked && !comment.removalStatus && <LikeButton commentId={comment.id} />}
