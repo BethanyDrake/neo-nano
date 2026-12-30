@@ -14,6 +14,7 @@ import { FeaturesSection } from '../lib/landingPage/FeaturesSection'
 import { InfoBubble } from '@/lib/landingPage/InfoBubble'
 import { Sitemap } from '@/lib/landingPage/Sitemap'
 import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoBubbles'
+import Link from 'next/link'
 
 export default async function Home() {
   const featuredProject = await getFeaturedProject()
@@ -33,10 +34,9 @@ export default async function Home() {
         <div style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>Write 50,000 words in 30 days</div>
       </div>
       <Centered style={{ padding: '24px' }}>
-        {' '}
         <InfoBubble title="What now?" style={{ border: '2px dashed var(--tertiary-vibrant)' }}>
           <p style={{ textAlign: 'center' }}>
-            Join us in January and February for <strong>The Eighty Hour Edit</strong>
+            Join us in January and February for <Link href={'/challenges/80hEdit'}>The Eighty Hour Edit</Link>
           </p>
         </InfoBubble>
       </Centered>

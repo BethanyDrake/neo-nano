@@ -34,6 +34,7 @@ describe('AddGoalModal', () => {
       title: 'November 2025',
       metric: 'words',
       id: 'challenge-id',
+      type: 'NovelNovember'
     })
     const { getByRole, queryByRole} = render(<AddGoalModal />, {
       wrapper: wrap(withModalContext(), withReactQueryClient()),

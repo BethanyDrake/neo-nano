@@ -8,6 +8,7 @@ export const buildChallenge = (overrides: Partial<Challenge> = {}): Challenge =>
     lengthDays: 0,
     target: 0,
     metric: "words",
+    type: 'NovelNovember',
     ...overrides
 }
 }
