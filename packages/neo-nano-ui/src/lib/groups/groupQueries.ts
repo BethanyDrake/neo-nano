@@ -1,4 +1,4 @@
-import { getGroupComments } from "../serverFunctions/groups/addGroupComment";
+import { getGroupComments } from "../serverFunctions/groups/groupCommentOperations.test";
 import { getGroupData, getGroupMembers, getGroupSummaries } from "../serverFunctions/groups/groupOperations";
 
 export const getGroupSummariesQuery = () => ({

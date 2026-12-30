@@ -9,7 +9,7 @@ import { MembersSection } from './MembersSection'
 import { ExtendableIconButton } from '../buttons/ExtendableIconButton'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { joinGroup } from '../serverFunctions/groups/groupOperations'
-import { addGroupComment } from '../serverFunctions/groups/addGroupComment'
+import { addGroupComment } from '../serverFunctions/groups/groupCommentOperations.test'
 import { GroupCommentForm } from './GroupCommentForm'
 import { CommentsSection } from './CommentsSection'
 

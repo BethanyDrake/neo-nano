@@ -1,6 +1,6 @@
 import { LeftRow } from '../layoutElements/flexLayouts'
 import { AuthorLink } from '../miscComponents/AuthorLink'
-import { GroupComment } from '../serverFunctions/groups/addGroupComment'
+import { GroupComment } from '../serverFunctions/groups/groupCommentOperations.test'
 
 import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
 

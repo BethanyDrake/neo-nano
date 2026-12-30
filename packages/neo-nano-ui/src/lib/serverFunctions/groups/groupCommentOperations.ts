@@ -1,5 +1,5 @@
 import { addGroup, addUser } from '@/tests/utils/fillDb'
-import { addGroupComment, getGroupComments } from './addGroupComment'
+import { addGroupComment, getGroupComments } from './groupCommentOperations.test'
 import { getUserId } from '../_utils/getUserIdFromSession'
 import { createGroup } from './groupOperations'
 vi.mock('../_utils/getUserIdFromSession')
