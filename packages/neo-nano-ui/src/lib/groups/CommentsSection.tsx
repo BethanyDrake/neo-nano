@@ -17,7 +17,7 @@ export const CommentsSection = ({
   groupId: string
 }) => {
   const queryClient = useQueryClient()
-  const { mutate: addCommentMutation } = useMutation({
+  const { mutateAsync: addCommentMutation, isPending } = useMutation({
     mutationFn: ({ commentText }: { commentText: string }) => {
       return addGroupComment(groupId, commentText)
     },
@@ -34,7 +34,7 @@ export const CommentsSection = ({
           {text}
         </LeftRow>
       ))}
-      <GroupCommentForm isDisabled={!isMyGroup} onSubmit={addCommentMutation} />
+      <GroupCommentForm isDisabled={!isMyGroup} onSubmit={addCommentMutation} isPending={isPending}/>
     </div>
   )
 }
