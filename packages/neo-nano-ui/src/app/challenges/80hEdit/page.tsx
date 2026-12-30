@@ -12,9 +12,19 @@ import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoB
 import image from '@/lib/media/80h.png'
 
 import { Metadata } from 'next'
+
 export const metadata: Metadata = {
   title: 'The Eighty Hour Edit',
   description: 'What next? Edit your novel in the new year!',
+  openGraph: {
+    title: 'The Eighty Hour Edit',
+    description: 'What next? Edit your novel in the new year!',
+    url: 'https://www.novel-november.com/challenges/80hEdit',
+    siteName: 'Novel November',
+    images: [{ url: image.src }],
+  },
+  keywords: ["writing month", "writing challenge", "nanowrimo", "novel writing", "write a novel in 30 days", "novelette", "novela", "writer's toolbox", "writing tools", "progress", "track your progress", "productivity", "motivation"
+  ]
 }
 export default async function TheEightyHourEditPage() {
   return (
