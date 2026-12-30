@@ -17,7 +17,9 @@ export const searchComments = async (query: string): Promise<SearchResult[]> => 
   const comments = (await sql`
 SELECT comments.*, threads.title, threads.id as threadId
 FROM comments JOIN threads on comments.thread = threads.id
+JOIN topics ON threads.topic = topics.id
 WHERE to_tsvector('english', comments.comment_text) @@ websearch_to_tsquery('english', ${query}) 
+AND topics.category!='groups'
 AND comments.review_status IS NULL
 AND comments.is_deleted=false
 ORDER BY comments.created_at DESC

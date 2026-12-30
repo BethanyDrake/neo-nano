@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Column } from '../layoutElements/flexLayouts'
 import { FullWidthPage } from '../layoutElements/FullWidthPage'
 import { CreateGroupModal } from '../modals/CreateGroupModal'
-import { getGroupSummariesQuery, getMyGroupsQuery } from './groupQueries'
+import { getGroupSummariesQuery } from './groupQueries'
 import { GroupSummary } from '../serverFunctions/groups/groupOperations'
 import { GroupSummaryCard } from './GroupSummaryCard'
 
@@ -11,10 +11,8 @@ export const GroupsPage = () => {
 
   const { data: groups } = useQuery({ ...getGroupSummariesQuery(), initialData: [] as GroupSummary[] })
 
-  const {data: myGroupIds} = useQuery({...getMyGroupsQuery(), initialData: []})
-
-  const myGroups = groups.filter(({id}) => myGroupIds.includes(id))
-  const otherGroups = groups.filter(({id}) => !myGroupIds.includes(id))
+  const myGroups = groups.filter(({isMyGroup}) => isMyGroup)
+  const otherGroups = groups.filter(({isMyGroup}) => !isMyGroup)
 
   return (
     <FullWidthPage>

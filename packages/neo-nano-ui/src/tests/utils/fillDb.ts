@@ -1,4 +1,5 @@
 import { getQueryFunction } from '@/lib/serverFunctions/_utils/getQueryFunction'
+import { Group } from '@/lib/serverFunctions/groups/groupOperations'
 import { Category, Comment, CommentSnapshot, Flag, Goal, Profile, Thread, Topic } from '@/lib/types/forum.types'
 import { randomUUID } from 'node:crypto'
 
@@ -8,6 +9,29 @@ export const addUser = async (overrides: Partial<Profile> = {}, external_id?: st
         VALUES (${external_id ?? randomUUID()}, ${overrides.displayName}, ${overrides.role ?? 'user'})
         RETURNING users.id
     `
+  return rows[0].id
+}
+
+export const addGroup = async (overrides: Partial<Group> = {}, owner?: string) => {
+  const _owner = owner ?? await addUser()
+  const rows = await getQueryFunction()`
+        INSERT INTO groups (title, description) 
+        VALUES (${overrides.title}, ${overrides.description})
+        RETURNING id
+    `
+  const group_id = rows[0].id
+  const topicId = `group-${group_id}`
+  const topicTitle = `Group ${group_id}`
+  const topicDescription = `Chat for group ${group_id}`
+  const createdTopicRows = await getQueryFunction()`INSERT INTO topics (id, title, description, icon, category) values (
+      ${topicId}, ${topicTitle}, ${topicDescription}, 'faPeopleGroup', 'groups')
+      RETURNING id
+   `
+
+  await getQueryFunction()`update groups set topic=${createdTopicRows[0].id}
+    WHERE id=${group_id}`
+  await getQueryFunction()`INSERT INTO group_memberships (user_id, group_id, is_owner) 
+        VALUES (${_owner}, ${group_id}, true)`
   return rows[0].id
 }
 

@@ -5,7 +5,6 @@ import {
   getGroupData,
   getGroupMembers,
   getGroupSummaries,
-  getMyGroups,
   joinGroup,
 } from './groupOperations'
 import { clearDb } from '@/tests/utils/clearDb'
@@ -18,6 +17,7 @@ describe('group operations', () => {
   })
   test('create a group, then view it in the group list', async () => {
     const owner = await addUser()
+    vi.mocked(isLoggedIn).mockResolvedValue(true)
     vi.mocked(getUserId).mockResolvedValue(owner)
     const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
     const summaries = await getGroupSummaries()
@@ -28,12 +28,14 @@ describe('group operations', () => {
         description: 'Some description',
         topic: `group-${groupId}`,
         memberCount: 1,
+        isMyGroup: true
       }),
     ])
   })
 
   test('create a group, then get it', async () => {
     const owner = await addUser()
+    vi.mocked(isLoggedIn).mockResolvedValue(true)
     vi.mocked(getUserId).mockResolvedValue(owner)
     const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
     const groupData = await getGroupData(groupId)
@@ -44,8 +46,37 @@ describe('group operations', () => {
         description: 'Some description',
         topic: `group-${groupId}`,
         memberCount: 1,
+        isMyGroup: true
       }),
     )
+  })
+
+  describe('getGroupData', () => {
+    test('isMyGroup is false if logged out', async () => {
+      const owner = await addUser()
+      vi.mocked(isLoggedIn).mockResolvedValue(true)
+      vi.mocked(getUserId).mockResolvedValue(owner)
+      const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
+      
+      //reset mocks
+      vi.mocked(getUserId).mockReset()
+      vi.mocked(isLoggedIn).mockResolvedValue(false)
+      
+      const groupData = await getGroupData(groupId)
+      expect(groupData.isMyGroup).toBe(false)
+      
+      // important that we don't redirect the user if not logged in
+      expect(getUserId).not.toHaveBeenCalled()
+    })
+
+    test('isMyGroup is false if logged in as a member out', async () => {
+      const owner = await addUser()
+      vi.mocked(isLoggedIn).mockResolvedValue(true)
+      vi.mocked(getUserId).mockResolvedValue(owner)
+      const groupId = await createGroup({ title: 'Some title', description: 'Some description' })
+      const groupData = await getGroupData(groupId)
+      expect(groupData.isMyGroup).toBe(true)
+    })
   })
 
   test('getGroupMembers', async () => {
@@ -72,22 +103,5 @@ describe('group operations', () => {
 
     const groupMembers = await getGroupMembers(groupId)
     expect(groupMembers).toHaveLength(2)
-  })
-
-  describe('getMyGroups', () => {
-    test('empty if not logged in', async () => {
-      vi.mocked(isLoggedIn).mockResolvedValue(false)
-      expect(await getMyGroups()).toEqual([])
-    })
-
-    test('returns a list of my groups', async () => {
-      vi.mocked(isLoggedIn).mockResolvedValue(true)
-      expect(await getMyGroups()).toEqual([])
-      const owner = await addUser({ displayName: 'Alice' })
-      vi.mocked(getUserId).mockResolvedValue(owner)
-      const group1 = await createGroup({ title: 'Some title', description: 'Some description' })
-      const group2 = await createGroup({ title: 'Some title', description: 'Some description' })
-      expect(await getMyGroups()).toEqual([group1, group2])
-    })
   })
 })

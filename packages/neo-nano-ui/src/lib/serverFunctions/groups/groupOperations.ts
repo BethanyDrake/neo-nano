@@ -4,6 +4,8 @@ import { getQueryFunction } from '../_utils/getQueryFunction'
 import { getUserId, isLoggedIn } from '../_utils/getUserIdFromSession'
 import { getSingle } from '../_utils/getSingle'
 import { Profile } from '@/lib/types/forum.types'
+import { createThread } from '../forum/createThread'
+import { GROUP_WELCOME_MESSAGE } from './groupConstants'
 
 export type Group = {
   id: string
@@ -28,12 +30,15 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
   const topicTitle = `Group ${group_id}`
   const topicDescription = `Chat for group ${group_id}`
 
-  const createdTopicRows = await getQueryFunction()`INSERT INTO topics (id, title, description, icon, category) values (
+  await getQueryFunction()`INSERT INTO topics (id, title, description, icon, category) values (
       ${topicId}, ${topicTitle}, ${topicDescription}, 'faPeopleGroup', 'groups')
       RETURNING id
    `
 
-  await getQueryFunction()`update groups set topic=${createdTopicRows[0].id}
+  await createThread({title: 'Main Chat', topic: topicId, commentText: GROUP_WELCOME_MESSAGE, commentRichText: '',})
+   
+
+  await getQueryFunction()`update groups set topic=${topicId}
     WHERE id=${group_id}`
 
   await getQueryFunction()`INSERT INTO group_memberships (user_id, group_id, is_owner) 
@@ -44,20 +49,34 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
 
 export type GroupSummary = Group & {
       memberCount: number,
+      isMyGroup: boolean
 }
 
 export const getGroupSummaries = async () => {
-  const rows = await getQueryFunction()`SELECT groups.*, count(group_memberships.user_id)::int AS member_count 
-  FROM groups join group_memberships on groups.id = group_memberships.group_id
-  GROUP BY groups.id`
+   const user_id = await isLoggedIn() ? await getUserId(): '-1'
+
+  const rows = await getQueryFunction()`
+SELECT 
+  groups.*, 
+  count(group_memberships.user_id)::int AS member_count,
+  bool_or(group_memberships.user_id=${user_id}) AS is_my_group
+
+FROM groups join group_memberships on groups.id = group_memberships.group_id
+GROUP BY groups.id`
   return rows.map((row) => camelcaseKeys(row)) as GroupSummary[]
 }
 
 export const getGroupData = async (id: string) => {
-const group = await getSingle('group', getQueryFunction()`SELECT groups.*, count(group_memberships.user_id)::int AS member_count 
-  FROM groups join group_memberships on groups.id = group_memberships.group_id
-  WHERE groups.id=${id}
-  GROUP BY groups.id
+  const user_id = await isLoggedIn() ? await getUserId(): '-1'
+
+const group = await getSingle('group', getQueryFunction()`
+SELECT 
+  groups.*, 
+  count(group_memberships.user_id)::int AS member_count, 
+  bool_or(group_memberships.user_id=${user_id}) AS is_my_group
+FROM groups JOIN group_memberships ON groups.id = group_memberships.group_id
+WHERE groups.id=${id}
+GROUP BY groups.id
   `)
   return camelcaseKeys(group) as GroupSummary
 }
@@ -76,14 +95,4 @@ export const joinGroup = async (id: string) => {
     await getQueryFunction()`INSERT INTO group_memberships (group_id, user_id, is_owner) values
     (${id}, ${user_id}, false)
     ON CONFLICT DO NOTHING`
-
-}
-
-export const getMyGroups = async () => {
-  if (!await isLoggedIn()) return []
-  const user_id = await getUserId()
-
-  const rows = await getQueryFunction()`SELECT group_id FROM group_memberships WHERE user_id=${user_id}`
-
- return rows.map(({group_id}) => group_id) as string[]
 }

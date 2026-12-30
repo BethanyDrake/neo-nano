@@ -6,7 +6,7 @@ import { Modal } from './Modal'
 import { AddEditGroupForm } from './AddEditGroupForm'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createGroup } from '../serverFunctions/groups/groupOperations'
-import { getGroupSummariesQuery, getMyGroupsQuery } from '../groups/groupQueries'
+import { getGroupSummariesQuery } from '../groups/groupQueries'
 
 export const ADD_GOAL_MODAL = 'ADD_GOAL_MODAL'
 export const CREATE_GOAL_ACTION = 'createGoal'
@@ -23,7 +23,6 @@ export const CreateGroupModal = () => {
     mutationFn: async (data: Inputs) => {
       await createGroup(data)
       queryClient.invalidateQueries(getGroupSummariesQuery())
-      queryClient.invalidateQueries(getMyGroupsQuery())
     },
   })
 
