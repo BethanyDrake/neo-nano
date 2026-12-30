@@ -34,7 +34,7 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
       RETURNING id
    `
 
-  await createThread({title: 'Main Chat', topic: topicId, commentText: `Main thread for group ${group_id}`, commentRichText: '',})
+  await createThread({title: 'Main Chat', topic: topicId, commentText: `Welcome to the group!`, commentRichText: '',})
    
 
   await getQueryFunction()`update groups set topic=${topicId}
