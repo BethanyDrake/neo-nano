@@ -40,13 +40,17 @@ export const addGroupComment = async (id: string, commentText: string) => {
 
 export type GroupComment = Pick<Comment, 'id' | 'author' | 'text'> & Pick<Profile, 'displayName'>
 
-export const getGroupComments = async (id: string): Promise<GroupComment[]> => {
+export const getGroupComments = async (id: string, page: number = 0, commentsPerPage: number =10): Promise<GroupComment[]> => {
+  console.log("getting comments", {page, commentsPerPage})
   const rows = (await getQueryFunction()`
       SELECT comments.*, users.display_name
       FROM comments JOIN threads ON comments.thread=threads.id
       JOIN groups ON threads.topic=groups.topic
       JOIN users ON users.id=comments.author
       WHERE groups.id=${id}
+      ORDER BY comments.created_at DESC
+      LIMIT ${commentsPerPage}
+      OFFSET ${page * commentsPerPage}
       `) as (RawComment & { display_name: string })[]
   return rows.map((rawComment) => ({
     id: rawComment.id,

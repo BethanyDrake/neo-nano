@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Breadcrumbs } from '../Breadcrumbs'
 import { Column, Row } from '../layoutElements/flexLayouts'
-import { getGroupCommentsQuery, getGroupDataQuery, getGroupMembersQuery, getGroupSummariesQuery } from './groupQueries'
+import { getGroupDataQuery, getGroupMembersQuery, getGroupSummariesQuery } from './groupQueries'
 import { MembersSection } from './MembersSection'
 import { ExtendableIconButton } from '../buttons/ExtendableIconButton'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
@@ -19,7 +19,7 @@ export const GroupPage = ({ groupId }: { groupId: string }) => {
   const queryClient = useQueryClient()
   const { data: members } = useQuery(getGroupMembersQuery(groupId))
 
-  const { data: comments } = useQuery(getGroupCommentsQuery(groupId))
+  // const { data: comments } = useQuery(getGroupCommentsQuery(groupId))
 
   const { mutate: joinGroupMutation, isPending } = useMutation({
     mutationFn: () => joinGroup(groupId),
@@ -46,7 +46,7 @@ export const GroupPage = ({ groupId }: { groupId: string }) => {
         
         }
         <Row style={{flexWrap: 'wrap'}}>
-        <CommentsSection comments={comments ?? []} isMyGroup={isMyGroup} groupId={groupId} />
+        <CommentsSection isMyGroup={isMyGroup} groupId={groupId} />
         <MembersSection members={members ?? []} />
         </Row>
       </Column>
