@@ -2,7 +2,6 @@ import { render } from '@testing-library/react'
 import { ChallengeCountDown } from './ChallengeCountDown'
 import { getCurrentChallenge, getPreviousChallenge, getUpcomingChallenge } from '../challenges'
 import { hoursToMinutes } from 'date-fns'
-import { buildGoal } from '../types/forum.builders'
 import { buildChallenge } from '../types/challenge.builders'
 import { vi } from 'vitest'
 vi.mock('../challenges')
