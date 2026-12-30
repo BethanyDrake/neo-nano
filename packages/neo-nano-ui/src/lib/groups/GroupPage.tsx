@@ -2,16 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Breadcrumbs } from '../Breadcrumbs'
-import { Column } from '../layoutElements/flexLayouts'
-import { FullWidthPage } from '../layoutElements/FullWidthPage'
+import { Column, Row } from '../layoutElements/flexLayouts'
 import { getGroupCommentsQuery, getGroupDataQuery, getGroupMembersQuery, getGroupSummariesQuery } from './groupQueries'
 import { MembersSection } from './MembersSection'
 import { ExtendableIconButton } from '../buttons/ExtendableIconButton'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { joinGroup } from '../serverFunctions/groups/groupOperations'
-import { addGroupComment } from '../serverFunctions/groups/groupCommentOperations.test'
-import { GroupCommentForm } from './GroupCommentForm'
 import { CommentsSection } from './CommentsSection'
+import { GutteredPage } from '../layoutElements/GutteredPage'
 
 const breadcrumbItems = [{ href: '/groups', text: 'Groups' }]
 
@@ -28,38 +26,30 @@ export const GroupPage = ({ groupId }: { groupId: string }) => {
     onSuccess: () => {
       queryClient.invalidateQueries(getGroupMembersQuery(groupId))
       queryClient.invalidateQueries(getGroupSummariesQuery())
-    },
-  })
-
-  const { mutate: addCommentMutation } = useMutation({
-    mutationFn: ({ commentText }: { commentText: string }) => {
-      console.log("addCommentMutation")
-      return addGroupComment(groupId, commentText)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries(getGroupCommentsQuery(groupId))
+      queryClient.invalidateQueries(getGroupDataQuery(groupId))
     },
   })
 
   return (
-    <FullWidthPage>
+    <GutteredPage>
       <Column>
         <Breadcrumbs breadcrumbItems={breadcrumbItems} />
         <h1>{title}</h1>
         <p>{description}</p>
-        <CommentsSection comments={comments ?? []} />
-        {isMyGroup ? (
-          <GroupCommentForm onSubmit={addCommentMutation} />
-        ) : (
+        {!isMyGroup &&
           <ExtendableIconButton
             isLoading={isPending}
             text="Join Group"
             icon={faPlus}
             onClick={() => joinGroupMutation()}
           />
-        )}
+        
+        }
+        <Row style={{flexWrap: 'wrap'}}>
+        <CommentsSection comments={comments ?? []} isMyGroup={isMyGroup} groupId={groupId} />
         <MembersSection members={members ?? []} />
+        </Row>
       </Column>
-    </FullWidthPage>
+    </GutteredPage>
   )
 }
