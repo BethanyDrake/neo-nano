@@ -45,7 +45,7 @@ const Forum = async () => {
       <QuickLink title={'My Threads'} icon={Icons.faUser} href={'forum/my-threads'}/>
       {categories.map(({ id, title, topics }) => {
         return (
-          <details key={id} open>
+          <details key={id} className={styles.category} open>
             <summary>
               <h2>{title}</h2>
             </summary>

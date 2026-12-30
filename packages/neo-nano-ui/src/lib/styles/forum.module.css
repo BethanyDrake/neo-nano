@@ -1,3 +1,21 @@
+.category {
+  summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    h2 {
+      padding-left: 0;
+    }
+  }
+
+  &:not([open]) {
+    padding: 10px 0;
+  }
+}
+
 .forum-item {
   margin: 10px 0;
   padding: 10px 0 20px;
