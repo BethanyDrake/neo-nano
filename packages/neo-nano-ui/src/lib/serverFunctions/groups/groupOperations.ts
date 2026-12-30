@@ -5,6 +5,7 @@ import { getUserId, isLoggedIn } from '../_utils/getUserIdFromSession'
 import { getSingle } from '../_utils/getSingle'
 import { Profile } from '@/lib/types/forum.types'
 import { createThread } from '../forum/createThread'
+import { GROUP_WELCOME_MESSAGE } from './groupConstants'
 
 export type Group = {
   id: string
@@ -34,7 +35,7 @@ export const createGroup = async ({ title, description }: Omit<Group, 'id'>) => 
       RETURNING id
    `
 
-  await createThread({title: 'Main Chat', topic: topicId, commentText: `Welcome to the group!`, commentRichText: '',})
+  await createThread({title: 'Main Chat', topic: topicId, commentText: GROUP_WELCOME_MESSAGE, commentRichText: '',})
    
 
   await getQueryFunction()`update groups set topic=${topicId}

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { LeftRow } from '../layoutElements/flexLayouts'
 import { AuthorLink } from '../miscComponents/AuthorLink'
-import { addGroupComment, GroupComment } from '../serverFunctions/groups/groupCommentOperations.test'
+import { addGroupComment, GroupComment } from '../serverFunctions/groups/groupCommentOperations'
 
 import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
 import { GroupCommentForm } from './GroupCommentForm'

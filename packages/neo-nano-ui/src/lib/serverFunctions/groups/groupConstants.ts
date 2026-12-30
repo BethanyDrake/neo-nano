@@ -1,0 +1,1 @@
+export const GROUP_WELCOME_MESSAGE =  `Welcome to the group!`

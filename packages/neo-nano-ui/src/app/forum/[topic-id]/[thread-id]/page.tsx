@@ -5,6 +5,7 @@ import { ReactionContextProvider } from '@/lib/context/ReactionContext'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { fetchThreadData, fetchThreadData_queryKey } from '@/lib/context/fetchThreadData'
 import { fetchThreadReactions, fetchThreadReactions_queryKey } from '@/lib/context/fetchThreadReactions'
+import { redirect } from 'next/navigation'
 
 export default async function Page({
   params,
@@ -17,6 +18,10 @@ export default async function Page({
   const initialPage = parseInt((await searchParams)?.page ?? '1')
 
   const { thread, category, topic } = await getThreadWithComments(threadId, initialPage)
+
+  if (category.id === 'groups') {
+    redirect('/forum')
+  }
 
   const queryClient = new QueryClient()
   await Promise.allSettled([

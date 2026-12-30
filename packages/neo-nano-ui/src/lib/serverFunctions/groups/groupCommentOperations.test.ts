@@ -1,57 +1,41 @@
-'use server'
-import { getQueryFunction } from '../_utils/getQueryFunction'
+import { addGroup, addUser } from '@/tests/utils/fillDb'
+import { addGroupComment, getGroupComments } from './groupCommentOperations'
 import { getUserId } from '../_utils/getUserIdFromSession'
-import { getSingle } from '../_utils/getSingle'
-import { addThreadComment } from '../forum/commentOperations'
-import { RawComment } from '../forum/rowMappers'
-import { Comment, Profile } from '@/lib/types/forum.types'
+import { createGroup } from './groupOperations'
+vi.mock('../_utils/getUserIdFromSession')
 
-// throws if not a member
-const assertIsGroupMember = async (groupId: string) => {
-  const user_id = await getUserId()
-  const rows = await getQueryFunction()`
-      SELECT bool_or(group_memberships.user_id=${user_id}) as is_my_group 
-      FROM group_memberships
-      WHERE group_id=${groupId}
-      `
+describe('group comment operations', () => {
+  describe('addGroupComment', () => {
+    it('throws an error if user is not a member', async () => {
+      const groupId = await addGroup()
+      vi.mocked(getUserId).mockResolvedValue('1')
+      await expect(() => addGroupComment(groupId, '')).rejects.toThrow()
+    })
 
-  if (rows.length === 0 || !rows[0].is_my_group) {
-    throw new Error('Not a member.')
-  }
-}
+    it('add a comment to the group main thread', async () => {
+      const owner = await addUser()
 
-export const addGroupComment = async (id: string, commentText: string) => {
-  console.log('addGroupComment')
-  await assertIsGroupMember(id)
+      vi.mocked(getUserId).mockResolvedValue(owner)
+      const groupId = await createGroup({ title: '', description: '' })
+      await addGroupComment(groupId, '')
+      // initial thread comment plus the new comment
+      expect(await getGroupComments(groupId)).toHaveLength(2)
+    })
+  })
 
-  const groupThreadRow = await getSingle(
-    'main thread for group',
-    getQueryFunction()`
-      SELECT threads.id
-      FROM threads
-      JOIN groups ON threads.topic=groups.topic
-      WHERE groups.id=${id}
-      `,
-  )
+  describe('getGroupComments', async () => {
+    test('gets comment and author details', async () => {
+      const owner = await addUser({ displayName: 'Some Name' })
 
-  const groupMainThreadId = groupThreadRow.id
-  await addThreadComment(groupMainThreadId, commentText, '')
-}
-
-export type GroupComment = Pick<Comment, 'id' | 'author' | 'text'> & Pick<Profile, 'displayName'>
-
-export const getGroupComments = async (id: string): Promise<GroupComment[]> => {
-  const rows = (await getQueryFunction()`
-      SELECT comments.*, users.display_name
-      FROM comments JOIN threads ON comments.thread=threads.id
-      JOIN groups ON threads.topic=groups.topic
-      JOIN users ON users.id=comments.author
-      WHERE groups.id=${id}
-      `) as (RawComment & { display_name: string })[]
-  return rows.map((rawComment) => ({
-    id: rawComment.id,
-    text: rawComment.comment_text,
-    author: rawComment.author,
-    displayName: rawComment.display_name,
-  }))
-}
+      vi.mocked(getUserId).mockResolvedValue(owner)
+      const groupId = await createGroup({ title: '', description: '' })
+      await addGroupComment(groupId, 'Some text.')
+      expect((await getGroupComments(groupId))[1]).toEqual({
+        author: owner,
+        id: expect.anything(),
+        text: 'Some text.',
+        displayName: 'Some Name',
+      })
+    })
+  })
+})
