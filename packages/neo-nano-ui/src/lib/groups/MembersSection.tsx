@@ -4,7 +4,6 @@ import { GroupMember } from '../serverFunctions/groups/groupOperations'
 import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
 
 export const MembersSection = ({ members }: { members: GroupMember[] }) => {
-  console.log(members)
     return (
     <div className={layoutElements.Card} style={{minWidth: '300px', maxWidth: 'unset', flexGrow: 1}}>
       <h2>Members ({members.length})</h2>

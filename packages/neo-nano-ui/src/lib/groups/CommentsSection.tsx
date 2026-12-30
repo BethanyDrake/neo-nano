@@ -34,7 +34,7 @@ export const CommentsSection = ({
           {text}
         </LeftRow>
       ))}
-      {isMyGroup && <GroupCommentForm onSubmit={addCommentMutation} />}
+      <GroupCommentForm isDisabled={!isMyGroup} onSubmit={addCommentMutation} />
     </div>
   )
 }
