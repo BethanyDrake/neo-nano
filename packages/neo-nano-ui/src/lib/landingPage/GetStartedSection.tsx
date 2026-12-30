@@ -5,7 +5,7 @@ import { Column, Row } from '@/lib/layoutElements/flexLayouts'
 import Link from 'next/link'
 import styles from './page.module.css'
 import { useHasActiveOrUpcomingGoal } from '@/lib/hooks/useHasActiveOrUpcomingGoal'
-import { getCurrentChallenge, getUpcomingChallenge } from '../challenges'
+import { ChallengeType, getCurrentChallenge, getUpcomingChallenge } from '../challenges'
 import { joinChallenge } from '@/lib/serverFunctions/goals/joinCurrentChallenge'
 import { useLoadableOnClick } from '../buttons/usLoadableOnClick'
 import { useRouter } from 'next/navigation'
@@ -13,20 +13,20 @@ import { DotiContainer } from '../layoutElements/dotiContainer'
 import { useIsLoggedIn } from '../hooks/useIsLoggedIn'
 import { useQueryClient } from '@tanstack/react-query'
 
-const getChallengeToJoin = () => {
-  const currentChallenge = getCurrentChallenge()
-  return currentChallenge || getUpcomingChallenge()
+const getChallengeToJoin = (challengeType?: ChallengeType) => {
+  const currentChallenge = getCurrentChallenge(challengeType)
+  return currentChallenge || getUpcomingChallenge(challengeType)
 }
 
-const JoinChallengeButton = () => {
+const JoinChallengeButton = ({ challengeType }: { challengeType?: ChallengeType }) => {
   const router = useRouter()
-  const challengeToJoin = getChallengeToJoin()
+  const challengeToJoin = getChallengeToJoin(challengeType)
   const queryClient = useQueryClient()
 
   const { onClick, isLoading } = useLoadableOnClick(() => {
     if (!challengeToJoin) throw Error()
     return joinChallenge(challengeToJoin.id).then(() => {
-      queryClient.invalidateQueries({queryKey: ['my-goals']})
+      queryClient.invalidateQueries({ queryKey: ['my-goals'] })
       router.push('/profile')
     })
   })
@@ -37,7 +37,7 @@ const JoinChallengeButton = () => {
   )
 }
 
-const ActionButtons = () => {
+const ActionButtons = ({ challengeType }: { challengeType?: ChallengeType }) => {
   const isLoggedIn = useIsLoggedIn()
   const { hasActiveOrUpcomingGoal, isLoading: hasActiveGoalLoading } = useHasActiveOrUpcomingGoal()
 
@@ -75,7 +75,7 @@ const ActionButtons = () => {
     )
   return (
     <Column alignItems="center">
-      <JoinChallengeButton />
+      <JoinChallengeButton challengeType={challengeType} />
       or
       <Link href="/forum">
         <BasicButton>Browse Forum</BasicButton>
@@ -84,19 +84,19 @@ const ActionButtons = () => {
   )
 }
 
-export const GetStartedSection = () => {
+export const GetStartedSection = ({ challengeType }: { challengeType?: ChallengeType }) => {
   const { hasActiveOrUpcomingGoal } = useHasActiveOrUpcomingGoal()
 
   return (
     <DotiContainer>
-    <section>
-      <Column gap="16px">
-        <h2 className={styles['section-header']} style={{ textAlign: 'center' }}>
-          {hasActiveOrUpcomingGoal ? 'Welcome back!' : 'Get Started'}
-        </h2>
-        <ActionButtons />
-      </Column>
-    </section>
+      <section>
+        <Column gap="16px">
+          <h2 className={styles['section-header']} style={{ textAlign: 'center' }}>
+            {hasActiveOrUpcomingGoal ? 'Welcome back!' : 'Get Started'}
+          </h2>
+          <ActionButtons challengeType={challengeType} />
+        </Column>
+      </section>
     </DotiContainer>
   )
 }

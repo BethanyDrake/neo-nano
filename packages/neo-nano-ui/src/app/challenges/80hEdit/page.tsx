@@ -1,0 +1,69 @@
+import { ClientSideOnly } from '@/lib/ClientSideOnly'
+import { ChallengeCountDown } from '@/lib/landingPage/ChallengeCountDown'
+import { GetStartedSection } from '@/lib/landingPage/GetStartedSection'
+import { Centered, Column, Row } from '@/lib/layoutElements/flexLayouts'
+import { GutteredPage } from '@/lib/layoutElements/GutteredPage'
+import { TextLinePlaceHolder } from '@/lib/layoutElements/Placeholders'
+import Image from 'next/image'
+import { FeaturesSection } from '@/lib/landingPage/FeaturesSection'
+import { InfoBubble } from '@/lib/landingPage/InfoBubble'
+import { Sitemap } from '@/lib/landingPage/Sitemap'
+import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoBubbles'
+import image from '@/lib/media/80h.png'
+
+import { Metadata } from 'next'
+export const metadata: Metadata = {
+  title: 'The Eighty Hour Edit',
+  description: 'What next? Edit your novel in the new year!',
+}
+export default async function TheEightyHourEditPage() {
+  return (
+    <GutteredPage>
+      <div style={{ textAlign: 'center' }}>
+        <ClientSideOnly fallback={<TextLinePlaceHolder />}>
+          <ChallengeCountDown />
+        </ClientSideOnly>
+      </div>
+      <div style={{ textAlign: 'center' }}>
+        <Image
+          fetchPriority="high"
+          loading="eager"
+          alt="Novel November"
+          width={300}
+          height={300}
+          src={image}
+          placeholder="blur"
+        />
+      </div>
+      <Centered style={{ padding: '24px' }}>
+        <InfoBubble title="What now?" style={{ border: '2px dashed var(--tertiary-vibrant)' }}>
+          <p style={{ textAlign: 'center' }}>
+            Finished a novel this November? Join us in January and February for <strong>The Eighty Hour Edit</strong>
+          </p>
+        </InfoBubble>
+      </Centered>
+
+      <Row style={{ flexWrap: 'wrap', alignItems: 'center', padding: '24px' }}>
+        <EightyHourEditInfoBubbles />
+      </Row>
+
+      <h2>{"What's the 80 Hour Edit?"}</h2>
+
+      <h3>Premise:</h3>
+      <p>{'If you wrote a novel this November, then you might want to spend some time editing in the new year.'}</p>
+      <p>{'Fix the major plotholes, rename the main character, and reduce the typos to a respectable number.'}</p>
+      <h3>The Challenge:</h3>
+      <ul>
+        <li>80 hours</li>
+        <li>60 days, starting January 1st</li>
+        <li>Be focused. Be ruthless. Get it ready for the world.</li>
+      </ul>
+
+      <GetStartedSection challengeType="80hEdit" />
+      <Column>
+        <FeaturesSection />
+      </Column>
+      <Sitemap />
+    </GutteredPage>
+  )
+}

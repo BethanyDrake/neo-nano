@@ -46,7 +46,7 @@ describe('<ChallengeCountDown />', () => {
   })
 
   it.skip('displays wrapup of previous challenge', () => {
-    vi.mocked(getPreviousChallenge).mockReturnValue(buildGoal({ title: 'Previous Challenge' }))
+    vi.mocked(getPreviousChallenge).mockReturnValue(buildChallenge({ title: 'Previous Challenge' }))
     const { getByText } = render(<ChallengeCountDown />)
     expect(
       getByText(

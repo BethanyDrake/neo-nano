@@ -2,8 +2,11 @@ import { hoursToMinutes, isFuture, isPast, parseISO } from 'date-fns'
 import { getChallengeEndDate } from './serverFunctions/goals/goalUtils'
 import { Goal } from './types/forum.types'
 
+export type ChallengeType = '80hEdit' | 'NovelNovember' | 'MidYearNovelette'
+
 export type Challenge = Pick<Goal, 'title' | 'startDate' | 'lengthDays' | 'target' | 'metric'> & {
   id: string
+  type: ChallengeType
 }
 
 // listed in order of start date
@@ -14,7 +17,8 @@ const challenges: Challenge[] = [
     lengthDays: 30,
     target: 50000,
     metric: 'words',
-    id: 'novel-november-2025'
+    id: 'novel-november-2025',
+    type: 'NovelNovember'
   },
   {
     title: 'The Eighty Hour Edit',
@@ -22,7 +26,8 @@ const challenges: Challenge[] = [
     lengthDays: 60,
     target: hoursToMinutes(80),
     metric: 'minutes',
-     id: '80h-edit-2026'
+     id: '80h-edit-2026',
+     type: '80hEdit'
   },
   {
     title: 'Mid Year Novelette',
@@ -30,7 +35,8 @@ const challenges: Challenge[] = [
     lengthDays: 31,
     target: 15000,
     metric: 'words',
-    id: 'mid-year-2026'
+    id: 'mid-year-2026',
+    type:'MidYearNovelette'
   },
   {
     title: 'Novel November',
@@ -38,7 +44,8 @@ const challenges: Challenge[] = [
     lengthDays: 30,
     target: 50000,
     metric: 'words',
-    id: 'novel-november-2026'
+    id: 'novel-november-2026',
+    type: 'NovelNovember'
   },
   {
     title: 'The Eighty Hour Edit',
@@ -46,7 +53,8 @@ const challenges: Challenge[] = [
     lengthDays: 60,
     target: hoursToMinutes(80),
     metric: 'minutes',
-     id: '80h-edit-2027'
+     id: '80h-edit-2027',
+     type: '80hEdit'
   },
 ]
 
@@ -54,18 +62,18 @@ const challenges: Challenge[] = [
 
 export const getChallengeById = (id: string) => challenges.find((challenge) => challenge.id === id)
 
-export const getCurrentChallenge = () => {
+export const getCurrentChallenge = (challengeType?: ChallengeType) => {
   return challenges.find((challenge) => {
     const startDate = parseISO(challenge.startDate)
     const endDate = getChallengeEndDate(challenge.startDate, challenge.lengthDays)
-    return isPast(startDate) && isFuture(endDate)
+    return isPast(startDate) && isFuture(endDate) && (!challengeType || challengeType === challenge.type) 
   })
 }
 
-export const getUpcomingChallenge = () => {
+export const getUpcomingChallenge = (challengeType?: ChallengeType) => {
   return challenges.find((challenge) => {
     const startDate = parseISO(challenge.startDate)
-    return isFuture(startDate)
+    return isFuture(startDate) && (!challengeType || challengeType === challenge.type)
   })
 }
 
