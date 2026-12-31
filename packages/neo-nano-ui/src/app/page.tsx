@@ -7,17 +7,15 @@ import { TextLinePlaceHolder } from '@/lib/layoutElements/Placeholders'
 import Image from 'next/image'
 import logoV4 from '@/lib/media/logo-v4.png'
 import { NovemberEventSchema, MidYearNoveletteEventSchema } from '@/lib/landingPage/schema.org'
-import { ProjectHighlight } from '@/lib/landingPage/ProjectHighlight'
-import { getFeaturedProject } from '@/lib/serverFunctions/projects/getFeaturedProject'
 import { DotiDivider } from '@/lib/layoutElements/dotiContainer'
 import { FeaturesSection } from '../lib/landingPage/FeaturesSection'
 import { InfoBubble } from '@/lib/landingPage/InfoBubble'
-import { Sitemap } from '@/lib/landingPage/Sitemap'
 import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoBubbles'
 import Link from 'next/link'
+import { EditingResourcesSection } from '@/lib/landingPage/EditingResourcesSection'
 
 export default async function Home() {
-  const featuredProject = await getFeaturedProject()
+  // const featuredProject = await getFeaturedProject()
   return (
     <GutteredPage>
       <div style={{ textAlign: 'center' }}>
@@ -107,10 +105,12 @@ export default async function Home() {
         <FeaturesSection />
       </Column>
       <DotiDivider />
-      {featuredProject && <ProjectHighlight project={featuredProject.project} user={featuredProject.user} />}
+      {/* {featuredProject && <ProjectHighlight project={featuredProject.project} user={featuredProject.user} />}
 
       <DotiDivider />
-      <Sitemap />
+      <Sitemap /> */}
+      <EditingResourcesSection/>
     </GutteredPage>
+
   )
 }

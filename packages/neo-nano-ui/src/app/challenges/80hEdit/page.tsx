@@ -7,11 +7,11 @@ import { TextLinePlaceHolder } from '@/lib/layoutElements/Placeholders'
 import Image from 'next/image'
 import { FeaturesSection } from '@/lib/landingPage/FeaturesSection'
 import { InfoBubble } from '@/lib/landingPage/InfoBubble'
-import { Sitemap } from '@/lib/landingPage/Sitemap'
 import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoBubbles'
 import image from '@/lib/media/80h.png'
 
 import { Metadata } from 'next'
+import { EditingResourcesSection } from '@/lib/landingPage/EditingResourcesSection'
 
 export const metadata: Metadata = {
   title: 'The Eighty Hour Edit',
@@ -23,8 +23,21 @@ export const metadata: Metadata = {
     siteName: 'Novel November',
     images: [{ url: image.src }],
   },
-  keywords: ["writing month", "writing challenge", "nanowrimo", "novel writing", "write a novel in 30 days", "novelette", "novela", "writer's toolbox", "writing tools", "progress", "track your progress", "productivity", "motivation"
-  ]
+  keywords: [
+    'writing month',
+    'writing challenge',
+    'nanowrimo',
+    'novel writing',
+    'write a novel in 30 days',
+    'novelette',
+    'novela',
+    "writer's toolbox",
+    'writing tools',
+    'progress',
+    'track your progress',
+    'productivity',
+    'motivation',
+  ],
 }
 export default async function TheEightyHourEditPage() {
   return (
@@ -73,7 +86,7 @@ export default async function TheEightyHourEditPage() {
       <Column>
         <FeaturesSection />
       </Column>
-      <Sitemap />
+      <EditingResourcesSection/>
     </GutteredPage>
   )
 }
