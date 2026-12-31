@@ -12,6 +12,8 @@ import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoB
 import image from '@/lib/media/80h.png'
 
 import { Metadata } from 'next'
+import { Section } from '@/lib/layoutElements/Section'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'The Eighty Hour Edit',
@@ -73,7 +75,20 @@ export default async function TheEightyHourEditPage() {
       <Column>
         <FeaturesSection />
       </Column>
-      <Sitemap />
+      <Section title='Editing Resources'>
+        <Column>
+        <Link href="https://reedsy.com/blog/how-to-revise-a-novel/">Reedsy: How to Revise a Novel</Link>
+        <Link href="https://faq.brandonsanderson.com/knowledge-base/what-is-your-process-for-drafting-a-book/">Brandon Sanderson: Drafting and Revising</Link>
+        </Column>
+      </Section>
+      <Section title='Editing Tools'>
+        <Column>
+        <div>
+        <Link href="https://hemingwayapp.com/">Hemingway Editor</Link>
+        <p>{"The Hemingway Editor is a paid app (one off payment) that helps to identify uneceessary words and highlight complex sentences. It's got AI features, like everything these days, but the core of the app is non-ai."}</p>
+        </div>
+        </Column>
+      </Section>
     </GutteredPage>
   )
 }
