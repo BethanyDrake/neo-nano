@@ -1,5 +1,5 @@
 import { GroupPage } from '@/lib/groups/GroupPage'
-import { getGroupCommentsQuery, getGroupDataQuery, getGroupMembersQuery } from '@/lib/groups/groupQueries'
+import { getGroupCommentsInfinteQuery, getGroupDataQuery, getGroupMembersQuery } from '@/lib/groups/groupQueries'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 
 const Page = async ({ params }: { params: Promise<{ 'group-id': string }> }) => {
@@ -9,9 +9,8 @@ const Page = async ({ params }: { params: Promise<{ 'group-id': string }> }) => 
   await Promise.allSettled([
     queryClient.fetchQuery(getGroupDataQuery(groupId)),
     queryClient.fetchQuery(getGroupMembersQuery(groupId)),
-    queryClient.fetchQuery(getGroupCommentsQuery(groupId))
+    queryClient.prefetchInfiniteQuery(getGroupCommentsInfinteQuery(groupId))
   ])
-
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <GroupPage groupId={groupId} />

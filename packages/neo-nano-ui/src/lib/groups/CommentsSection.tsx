@@ -1,40 +1,65 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { LeftRow } from '../layoutElements/flexLayouts'
 import { AuthorLink } from '../miscComponents/AuthorLink'
 import { addGroupComment, GroupComment } from '../serverFunctions/groups/groupCommentOperations'
 
 import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
 import { GroupCommentForm } from './GroupCommentForm'
-import { getGroupCommentsQuery } from './groupQueries'
+import { getGroupCommentsInfinteQuery } from './groupQueries'
+
+import { PropsWithChildren } from 'react'
+import { TextButton } from '../buttons/BasicButton'
+
+const ScrollContainer = ({
+  children,
+  loadPrevious,
+  hasMore,
+}: PropsWithChildren & { loadPrevious: () => void; hasMore: boolean }) => {
+  return (
+    <div style={{ maxHeight: '100px', display: 'flex', flexDirection: 'column-reverse', overflowY: 'auto' }}>
+      {children}
+      {hasMore && <TextButton buttonProps={{ onClick: loadPrevious }}>Load previous</TextButton>}
+    </div>
+  )
+}
 
 export const CommentsSection = ({
-  comments,
   isMyGroup,
   groupId,
 }: {
-  comments: GroupComment[]
   isMyGroup: boolean
   groupId: string
 }) => {
   const queryClient = useQueryClient()
-  const { mutate: addCommentMutation } = useMutation({
+
+  const {
+    data: commentPages,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery(getGroupCommentsInfinteQuery(groupId))
+
+  const comments = commentPages?.pages.flat() as GroupComment[]
+  const { mutateAsync: addCommentMutation, isPending } = useMutation({
     mutationFn: ({ commentText }: { commentText: string }) => {
       return addGroupComment(groupId, commentText)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(getGroupCommentsQuery(groupId))
+      queryClient.invalidateQueries(getGroupCommentsInfinteQuery(groupId))
     },
   })
+
   return (
     <div className={layoutElements.Card} style={{ minWidth: '300px', flexGrow: 2, maxWidth: 'unset' }}>
       <h2>Chat</h2>
-      {comments.map(({ text, id, displayName, author }) => (
-        <LeftRow key={id}>
-          <AuthorLink displayName={displayName} id={author} suffix=":" />
-          {text}
-        </LeftRow>
-      ))}
-      <GroupCommentForm isDisabled={!isMyGroup} onSubmit={addCommentMutation} />
+      <ScrollContainer loadPrevious={() => fetchNextPage()} hasMore={hasNextPage}>
+        {comments?.map(({ text, id, displayName, author }) => (
+          <LeftRow key={id}>
+            <AuthorLink displayName={displayName} id={author} suffix=":" />
+            {text}
+          </LeftRow>
+        ))}
+      </ScrollContainer>
+      <GroupCommentForm isDisabled={!isMyGroup} onSubmit={addCommentMutation} isPending={isPending} />
     </div>
   )
 }

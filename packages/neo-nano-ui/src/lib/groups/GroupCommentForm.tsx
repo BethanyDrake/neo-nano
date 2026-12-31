@@ -9,14 +9,14 @@ type Inputs = {
   commentText: string
 }
 
-export const GroupCommentForm = ({ onSubmit, isDisabled }: { isDisabled: boolean, onSubmit: (data: Inputs) => void }) => {
-  const { register, handleSubmit } = useForm<Inputs>()
+export const GroupCommentForm = ({ onSubmit, isDisabled, isPending }: { isDisabled: boolean, onSubmit: (data: Inputs) => Promise<void>, isPending: boolean }) => {
+  const { register, handleSubmit, reset } = useForm<Inputs>()
 
   return (
-    <form className={formClasses.form} onSubmit={handleSubmit(onSubmit)}>
+    <form className={formClasses.form} onSubmit={handleSubmit((data) => onSubmit(data).then(() => reset()))}>
       <Row >
       <input disabled={isDisabled} style={{flexGrow: 1}}type="text" placeholder={isDisabled ? "Join group to comment" : "Hi, my name is..."} {...register('commentText')} />
-      <BasicButton buttonProps={{ disabled: isDisabled, type:"submit", style:{minWidth: 'unset', padding: '.5em 1em'}}} >Post <FontAwesomeIcon icon={faArrowRight}/></BasicButton>
+      <BasicButton isLoading={isPending} buttonProps={{ disabled: isDisabled, type:"submit", style:{minWidth: 'unset', padding: '.5em 1em'}}} >Post <FontAwesomeIcon icon={faArrowRight}/></BasicButton>
     </Row>
     </form>
   )

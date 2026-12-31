@@ -26,16 +26,26 @@ describe('group comment operations', () => {
   describe('getGroupComments', async () => {
     test('gets comment and author details', async () => {
       const owner = await addUser({ displayName: 'Some Name' })
-
       vi.mocked(getUserId).mockResolvedValue(owner)
       const groupId = await createGroup({ title: '', description: '' })
       await addGroupComment(groupId, 'Some text.')
-      expect((await getGroupComments(groupId))[1]).toEqual({
+      expect((await getGroupComments(groupId))[0]).toEqual({
         author: owner,
         id: expect.anything(),
         text: 'Some text.',
         displayName: 'Some Name',
       })
+    })
+
+    test('gets pages of comments', async () => {
+      const owner = await addUser({ displayName: 'Some Name' })
+      vi.mocked(getUserId).mockResolvedValue(owner)
+      const groupId = await createGroup({ title: '', description: '' })
+      await addGroupComment(groupId, 'One')
+      await addGroupComment(groupId, 'Two')
+      await addGroupComment(groupId, 'Three')
+      expect((await getGroupComments(groupId, 0, 2))[0].text).toEqual('Three')
+      expect((await getGroupComments(groupId, 1, 2))[0].text).toEqual('One')
     })
   })
 })
