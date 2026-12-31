@@ -11,9 +11,7 @@ import { EightyHourEditInfoBubbles } from '@/lib/landingPage/EightyHourEditInfoB
 import image from '@/lib/media/80h.png'
 
 import { Metadata } from 'next'
-import { Section } from '@/lib/layoutElements/Section'
-import Link from 'next/link'
-import { DotiContainer } from '@/lib/layoutElements/dotiContainer'
+import { EditingResourcesSection } from '@/lib/landingPage/EditingResourcesSection'
 
 export const metadata: Metadata = {
   title: 'The Eighty Hour Edit',
@@ -88,33 +86,7 @@ export default async function TheEightyHourEditPage() {
       <Column>
         <FeaturesSection />
       </Column>
-      <Section title="Editing Resources">
-        <Column>
-          <Link href="https://reedsy.com/blog/how-to-revise-a-novel/">Reedsy: How to Revise a Novel</Link>
-          <Link href="https://faq.brandonsanderson.com/knowledge-base/what-is-your-process-for-drafting-a-book/">
-            Brandon Sanderson: Drafting and Revising
-          </Link>
-        </Column>
-      </Section>
-      <Section title="Editing Tools">
-        <Column>
-          <div>
-            <Link href="https://hemingwayapp.com/">Hemingway Editor</Link>
-            <p>
-              {
-                "The Hemingway Editor is a paid app (one off payment) that helps to identify uneceessary words and highlight complex sentences. It's got AI features, like everything these days, but the core of the app is non-ai."
-              }
-            </p>
-          </div>
-        </Column>
-      </Section>
-
-      <DotiContainer>
-        Have more suggestions? Email{' '}
-        <address>
-          <a href="mailto:bethany@novel-november.com">bethany@novel-november.com</a>
-        </address>
-      </DotiContainer>
+      <EditingResourcesSection/>
     </GutteredPage>
   )
 }

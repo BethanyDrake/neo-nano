@@ -84,12 +84,12 @@ export const CodeOfConduct = () => {
         }
       </p>
 
-        <p className={styles.message}>
+        <div className={styles.message}>
           All of the above is subject to change pending community feedback or emergent situations. If you have further
           concerns or ideas on how to ensure ongoing safety, please voice your suggestions in a <Link href={'/forum/meta/'}>meta thread</Link>, or
           contact <address style={{display:'inline'}}> <a href="mailto:bethany@novel-november.com">bethany@novel-november.com</a>
         </address>
-        </p>
+        </div>
 
     </GutteredPage>
   )
