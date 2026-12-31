@@ -7,16 +7,19 @@ import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
 import { GroupCommentForm } from './GroupCommentForm'
 import { getGroupCommentsInfinteQuery } from './groupQueries'
 
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, RefObject, useRef } from 'react'
 import { TextButton } from '../buttons/BasicButton'
 
 const ScrollContainer = ({
   children,
   loadPrevious,
   hasMore,
-}: PropsWithChildren & { loadPrevious: () => void; hasMore: boolean }) => {
+  scrollToBottomRef
+  
+}: PropsWithChildren & { loadPrevious: () => void; hasMore: boolean,  scrollToBottomRef: RefObject<HTMLDivElement | null>  }) => {
   return (
     <div style={{ maxHeight: '100px', display: 'flex', flexDirection: 'column-reverse', overflowY: 'auto' }}>
+      <div ref={scrollToBottomRef}/>
       {children}
       {hasMore && <TextButton buttonProps={{ onClick: loadPrevious }}>Load previous</TextButton>}
     </div>
@@ -32,6 +35,8 @@ export const CommentsSection = ({
 }) => {
   const queryClient = useQueryClient()
 
+  const ref = useRef<HTMLDivElement>(null)
+
   const {
     data: commentPages,
     fetchNextPage,
@@ -45,13 +50,14 @@ export const CommentsSection = ({
     },
     onSuccess: () => {
       queryClient.invalidateQueries(getGroupCommentsInfinteQuery(groupId))
+      ref.current?.scrollIntoView()
     },
   })
 
   return (
     <div className={layoutElements.Card} style={{ minWidth: '300px', flexGrow: 2, maxWidth: 'unset' }}>
       <h2>Chat</h2>
-      <ScrollContainer loadPrevious={() => fetchNextPage()} hasMore={hasNextPage}>
+      <ScrollContainer loadPrevious={() => fetchNextPage()} hasMore={hasNextPage} scrollToBottomRef={ref} >
         {comments?.map(({ text, id, displayName, author }) => (
           <LeftRow key={id}>
             <AuthorLink displayName={displayName} id={author} suffix=":" />
