@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BasicButton } from '../buttons/BasicButton'
 import RichTextEditor from '../richText/RichTextEditor'
-import { Column } from '../layoutElements/flexLayouts'
+import { Column, Row } from '../layoutElements/flexLayouts'
 import formClasses from '@/lib/expandableForms/form.module.css'
 import styles from './expandableForm.module.css'
 import { SubmitHandler, useForm } from 'react-hook-form'
@@ -59,9 +59,12 @@ export const EditCommentForm = () => {
           <div className={styles.richTextEditor}>
             <RichTextEditor setValue={setRichText} value={richText} setPlainText={setPlainText} />
           </div>
-          <BasicButton isLoading={status === 'pending'} buttonProps={{ type: 'submit' }}>
-            Edit
-          </BasicButton>
+          <Row>
+            <BasicButton buttonProps={{ type: 'button', onClick: cancelAction }}>Cancel</BasicButton>
+            <BasicButton isLoading={status === 'pending'} buttonProps={{ type: 'submit' }}>
+              Edit
+            </BasicButton>
+          </Row>
         </Column>
       </form>
     </div>

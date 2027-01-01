@@ -37,6 +37,33 @@ describe('getThreads', () => {
     expect(topicSummary.totalThreads).toEqual(1)
     expect(threadSummaries[0].text).toEqual('Comment 1 text.')
     expect(threadSummaries[0].totalComments).toEqual(2)
+    expect(threadSummaries[0].lastReplyBy).toEqual('Someone Else')
+  })
+
+  it('has no last reply when nobody has replied', async () => {
+    const author = await addUser({ displayName: 'Starter' })
+    await addComment(await addThread({ author }), { author, text: 'Hello.' })
+    const [thread] = await getThreadSummaries(GENERAL_TOPIC, 1)
+    expect(thread.startedBy).toEqual('Starter')
+    expect(thread.lastReplyBy).toBeNull()
+    expect(thread.latest).toBeInstanceOf(Date)
+  })
+
+  it('puts threads with the latest visible reply first', async () => {
+    const author = await addUser()
+    vi.mocked(getUserId).mockResolvedValue(author)
+    const older = await addThread({ author })
+    await addComment(older, { author })
+    const newer = await addThread({ author })
+    await addComment(newer, { author })
+    const getOrder = async () => (await getThreadSummaries(GENERAL_TOPIC, 1)).map(({ id }) => id)
+    expect(await getOrder()).toEqual([newer, older])
+
+    const reply = await addComment(older, { author })
+    expect(await getOrder()).toEqual([older, newer])
+
+    await deleteComment(reply)
+    expect(await getOrder()).toEqual([newer, older])
   })
 
   test('first comment is deleted', async () => {

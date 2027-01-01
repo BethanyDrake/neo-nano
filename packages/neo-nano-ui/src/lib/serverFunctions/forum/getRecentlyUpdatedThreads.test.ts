@@ -49,4 +49,38 @@ describe('getRecentlyUpdatedThreads', () => {
     expect(result[0].text).toEqual("Comment 1 text.")
     expect(result[0].authorDisplayName).toEqual("Someone")
   })
+
+  it('says who started the thread, who replied last, and where it is', async () => {
+    const author = await addUser({ displayName: 'Starter' })
+    const replier = await addUser({ displayName: 'Replier' })
+    await addCategory()
+    await addTopic({ title: 'Topic Title' })
+    const threadId = await addThread({ author })
+    await addComment(threadId, { author })
+    expect((await getRecentlyUpdatedThreads())[0]).toEqual(
+      expect.objectContaining({ startedBy: 'Starter', lastReplyBy: null, topicTitle: 'Topic Title' }),
+    )
+    await addComment(threadId, { author: replier })
+    expect((await getRecentlyUpdatedThreads())[0].lastReplyBy).toEqual('Replier')
+  })
+
+  it('excludes group chats and removed threads, and respects the limit', async () => {
+    const author = await addUser()
+    vi.mocked(getUserId).mockResolvedValue(author)
+    await addCategory()
+    await addTopic()
+    await addTopic({ id: 'group-topic', category: 'groups' })
+    await addComment(await addThread({ author, topic: 'group-topic' }), { author })
+    const first = await addThread({ author })
+    await addComment(first, { author })
+    const second = await addThread({ author })
+    await addComment(second, { author })
+    const removed = await addThread({ author })
+    const removedComment = await addComment(removed, { author })
+    await addComment(removed, { author })
+    await deleteComment(removedComment)
+
+    expect((await getRecentlyUpdatedThreads()).map(({ id }) => id)).toEqual([second, first])
+    expect(await getRecentlyUpdatedThreads(1)).toHaveLength(1)
+  })
 })

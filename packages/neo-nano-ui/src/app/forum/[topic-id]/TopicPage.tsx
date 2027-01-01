@@ -1,18 +1,17 @@
 'use client'
 import { Breadcrumbs } from '@/lib/Breadcrumbs'
-import { ExtendableIconButton } from '@/lib/buttons/ExtendableIconButton'
 import { useTopicContext } from '@/lib/context/TopicContext'
 import { CreateThreadExtendableForm } from '@/lib/expandableForms/CreateThreadForm'
 import { Category } from '@/lib/types/forum.types'
 import { Column, Row } from '@/lib/layoutElements/flexLayouts'
 import { THREADS_PER_PAGE } from '@/lib/misc'
 import { ThreadSummary } from '@/lib/serverFunctions/forum/getThreads'
-import { ThreadCard } from '@/lib/ThreadCard'
-import { faAdd } from '@fortawesome/free-solid-svg-icons'
+import { ThreadCard, ThreadList } from '@/lib/ThreadCard'
 import Link from 'next/link'
 import Pagination from 'rc-pagination'
 import 'rc-pagination/assets/index.css'
 import enUS from 'rc-pagination/lib/locale/en_US'
+import styles from '@/lib/forum/forum.module.css'
 import { FullWidthPage } from '@/lib/layoutElements/FullWidthPage'
 import { useEffect } from 'react'
 import { setPreviouslySeenTopicThreads } from '@/lib/forum/previouslySeenComments'
@@ -23,7 +22,17 @@ type Topic = {
   description: string
 }
 
-const TopicPage = ({ topic, category, isLoggedIn }: { topic: Topic; category: Category; isLoggedIn: boolean }) => {
+const TopicPage = ({
+  topic,
+  category,
+  isLoggedIn,
+  isCreatingThread = false,
+}: {
+  topic: Topic
+  category: Category
+  isLoggedIn: boolean
+  isCreatingThread?: boolean
+}) => {
   const { threadsData: threads, onPageChange, currentPage, totalThreads, totalComments, isLoading } = useTopicContext()
 
   useEffect(() => {
@@ -45,21 +54,27 @@ const TopicPage = ({ topic, category, isLoggedIn }: { topic: Topic; category: Ca
             current={currentPage}
             total={totalThreads}
             disabled={isLoading}
+            hideOnSinglePage
           />
         </Row>
         <p>{topic.description}</p>
-        <Column>
-          <h2>Threads:</h2>
-          {threads &&
-            threads.map((thread: ThreadSummary) => <ThreadCard key={thread.id} topicId={topic.id} thread={thread} />)}
-        </Column>
+        <ThreadList>
+          {!isLoading && threads.length === 0 && (
+            <p className={styles.empty}>No threads yet. Start the first one!</p>
+          )}
+          {threads.map((thread: ThreadSummary) => (
+            <ThreadCard key={thread.id} topicId={topic.id} thread={thread} />
+          ))}
+        </ThreadList>
 
         {isLoggedIn ? (
-          <CreateThreadExtendableForm />
+          <CreateThreadExtendableForm initiallyOpen={isCreatingThread} />
         ) : (
-          <Link prefetch={false} href={`/auth/login?returnTo=/forum/${topic.id}`}>
-            <ExtendableIconButton text="Log in to start a thread" icon={faAdd} />
-          </Link>
+          <div>
+            <Link prefetch={false} className={styles.primaryButton} href={`/auth/login?returnTo=/forum/${topic.id}`}>
+              Log in to start a thread
+            </Link>
+          </div>
         )}
       </Column>
     </FullWidthPage>

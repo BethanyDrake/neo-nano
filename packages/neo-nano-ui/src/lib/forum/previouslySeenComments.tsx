@@ -1,15 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const PREVIOUSLY_SEEN_THREAD_COMMENTS = `previously-seen-thread-comments`
 const PREVIOUSLY_SEEN_TOPIC_THREADS = 'previously-seen-topic-threads'
+// When this browser first saw the forum. Anything older than this isn't "new", it's just unread.
+const FIRST_FORUM_VISIT = 'first-forum-visit'
 
 const getLocalStorageObject = (key: string) => {
-  const s = window.localStorage.getItem(key)
   try {
-    const o = s ? JSON.parse(s) : {}
-    return o
+    const s = window.localStorage.getItem(key)
+    return s ? JSON.parse(s) : {}
   } catch {
     return {}
   }
@@ -26,29 +27,45 @@ export const setPreviouslySeenThreadComments = (threadId: string, numberOfCommen
   })
 }
 
-export const usePreviouslySeenThreadComments = (threadId: string) => {
-  const [value, setValue] = useState(0)
-  useEffect(() => {
-    const n = getLocalStorageObject(PREVIOUSLY_SEEN_THREAD_COMMENTS)[threadId] ?? 0
-    Promise.resolve().then(() => setValue(n))
-  }, [threadId])
-
-  return value
-}
-
 export const setPreviouslySeenTopicThreads = (topicId: string, threads: number, comments: number) => {
   setLocalStorageObject(PREVIOUSLY_SEEN_TOPIC_THREADS, {
     ...getLocalStorageObject(PREVIOUSLY_SEEN_TOPIC_THREADS),
-    [topicId]: {threads, comments},
+    [topicId]: { threads, comments },
   })
 }
 
-export const usePreviouslySeenTopicThreads = (topicId: string): {threads: number, comments: number} => {
-  const [value, setValue] = useState({threads: 0, comments: 0})
-  useEffect(() => {
-    const n = getLocalStorageObject(PREVIOUSLY_SEEN_TOPIC_THREADS)[topicId] ?? {threads: 0, comments: 0}
-    Promise.resolve().then(() => setValue(n))
-  }, [topicId])
-
-  return value
+const isAfterFirstVisit = (latest: Date | string | null): boolean => {
+  const firstVisit = getLocalStorageObject(FIRST_FORUM_VISIT).at
+  if (!latest || !firstVisit) return false
+  return new Date(latest).getTime() > firstVisit
 }
+
+const recordFirstVisit = () => {
+  if (!getLocalStorageObject(FIRST_FORUM_VISIT).at) {
+    setLocalStorageObject(FIRST_FORUM_VISIT, { at: Date.now() })
+  }
+  return () => {}
+}
+
+const useClientValue = (getValue: () => boolean) => useSyncExternalStore(recordFirstVisit, getValue, () => false)
+
+/** True if there are comments since this thread was last opened, or since the first forum visit if it never was. */
+export const useThreadHasNewComments = (threadId: string, totalComments: number, latest: Date | string | null) =>
+  useClientValue(() => {
+    const seen = getLocalStorageObject(PREVIOUSLY_SEEN_THREAD_COMMENTS)[threadId]
+    return seen === undefined ? isAfterFirstVisit(latest) : totalComments > seen
+  })
+
+/** True if there is activity since this topic was last opened, or since the first forum visit if it never was. */
+export const useTopicHasNewActivity = (
+  topicId: string,
+  totalThreads: number,
+  totalComments: number,
+  latest: Date | string | null,
+) =>
+  useClientValue(() => {
+    const seen = getLocalStorageObject(PREVIOUSLY_SEEN_TOPIC_THREADS)[topicId]
+    return seen === undefined
+      ? isAfterFirstVisit(latest)
+      : totalThreads > seen.threads || totalComments > seen.comments
+  })

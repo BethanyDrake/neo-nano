@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic'
 import { ClientSideOnly } from '../ClientSideOnly'
 import { Comment, CommentSnapshot, Profile, RemovalSatus } from '@/lib/types/forum.types'
-import { Column, Row } from '../layoutElements/flexLayouts'
+import { Column } from '../layoutElements/flexLayouts'
 import { ReportCommentWrapper } from '../modals/ReportCommentModal'
 import classNames from './CommentCard.module.css'
 import { LikeButton } from './LikeButton'
@@ -16,6 +16,10 @@ import { DeleteCommentConfirmation } from './DeleteCommentConfirmation'
 import { useThreadContext } from '../context/ThreadContext'
 import { buildComment } from '../types/forum.builders'
 import { AuthorLink } from '../miscComponents/AuthorLink'
+import { Avatar } from '../miscComponents/Avatar'
+import { RelativeTime } from '../miscComponents/RelativeTime'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faReply } from '@fortawesome/free-solid-svg-icons'
 
 const RichTextDisplay = dynamic(() => import('../richText/RichTextDisplay'), {
   ssr: false,
@@ -71,11 +75,18 @@ export const WithAction = ({ action, children }: { action: CommentAction } & Pro
   return activeAction === action ? children : null
 }
 
-export const CommentCard = ({ comment, author, snapshots }: CommentCardDataEntry) => {
+export const CommentCard = ({
+  comment,
+  author,
+  snapshots,
+  isThreadStarter = false,
+  isHighlighted = false,
+}: CommentCardDataEntry & { isThreadStarter?: boolean; isHighlighted?: boolean }) => {
   const hasUnreviewedFlag = comment.removalStatus === 'PENDING_REVIEW'
   const hasConfirmedFlag =comment.removalStatus === 'REMOVED_INAPPROPRIATE'
   const isLoggedIn = useIsLoggedIn()
   const { isLocked } = useThreadContext()
+  const canReact = !isLocked && !comment.removalStatus
 
   const commentCardContext = useMemo(() => ({ comment, author, snapshots }), [comment, author, snapshots])
   const [minHeight, setMinHeight] = useState<number>()
@@ -116,42 +127,42 @@ export const CommentCard = ({ comment, author, snapshots }: CommentCardDataEntry
   return (
     <CommentCardContext.Provider value={commentCardContext}>
       <CommentActionContext.Provider value={actionContext}>
-        <div style={{ minHeight: minHeight }} ref={cardContainerRef} className={classNames.card}>
+        <div style={{ minHeight: minHeight }} ref={cardContainerRef} className={[classNames.card, isHighlighted ? classNames.highlighted : ''].join(' ')}>
           <Column>
-            <Row
-              justifyContent="space-between"
-              alignItems="center"
-              style={{ height: '1em', maxWidth: 'calc(100vw - 120px)' }}
-            >
-              <Row>
-                <AuthorLink {...author} suffix=':' />
-              </Row>
-              <Row alignItems="center" style={{ translate: '26px' }}>
-                {!isLocked && !comment.removalStatus && <LikeButton commentId={comment.id} />}
-                {isLoggedIn && <MoreActions />}
-              </Row>
-            </Row>
+            <div className={classNames.header}>
+              <Avatar displayName={author.displayName} />
+              <AuthorLink {...author} />
+              {isThreadStarter && <span className={classNames.threadStarter}>Thread starter</span>}
+              <RelativeTime className={classNames.datetime} date={comment.createdAt} />
+            </div>
             {comment.removalStatus === 'DELETED' && (
               <p className={classNames.deletedMessage}>This comment has been deleted by the author.</p>
             )}
             <ClientSideOnly fallback={<p>{comment.text}</p>}>
               <RichTextDisplay richText={comment.richText} />
             </ClientSideOnly>
-            <div style={{ textAlign: 'right' }}>
-              {snapshots.map((snapshot) => (
-                <CommentSnapshotView key={`${comment.id}-${snapshot.version}`} snapshot={snapshot} />
-              ))}
-
-              {snapshots.length === 0 && (
-                <time style={{ height: '1em' }} className={classNames.datetime}>
-                  <ClientSideOnly>{comment.createdAt.toLocaleString()}</ClientSideOnly>
-                </time>
+            {snapshots.length > 0 && (
+              <div style={{ textAlign: 'right' }}>
+                {snapshots.map((snapshot) => (
+                  <CommentSnapshotView key={`${comment.id}-${snapshot.version}`} snapshot={snapshot} />
+                ))}
+              </div>
+            )}
+            <div className={classNames.actions}>
+              {canReact && <LikeButton commentId={comment.id} />}
+              {canReact && isLoggedIn && (
+                <button className={classNames.replyButton} onClick={() => setActiveAction('reply')}>
+                  <FontAwesomeIcon icon={faReply} /> Reply
+                </button>
               )}
+              <span className={classNames.moreActions}>{isLoggedIn && <MoreActions />}</span>
             </div>
           </Column>
         </div>
         <WithAction action="reply">
-          <ReplyToCommentForm />
+          <div className={classNames.replyForm}>
+            <ReplyToCommentForm />
+          </div>
         </WithAction>
         <WithAction action="report">
           <ReportCommentWrapper />

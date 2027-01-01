@@ -1,4 +1,5 @@
-import { LoadingButton } from '../buttons/BasicButton'
+import { BasicButton, LoadingButton } from '../buttons/BasicButton'
+import { Row } from '../layoutElements/flexLayouts'
 import { useThreadContext } from '../context/ThreadContext'
 import { deleteComment } from '../serverFunctions/forum/commentOperations'
 import { useCommentActionContext, useCommentCardContext } from './CommentCard'
@@ -21,9 +22,12 @@ export const DeleteCommentConfirmation = () => {
       }}
     >
       <h3 style={{ paddingBottom: '10px' }}>Are you sure?</h3>
-      <LoadingButton onClick={() => deleteComment(comment.id).then(cancelAction).then(updateCommentsData)}>
-        Yes, delete my comment
-      </LoadingButton>
+      <Row>
+        <BasicButton buttonProps={{ onClick: cancelAction }}>Cancel</BasicButton>
+        <LoadingButton onClick={() => deleteComment(comment.id).then(cancelAction).then(updateCommentsData)}>
+          Yes, delete my comment
+        </LoadingButton>
+      </Row>
     </div>
   )
 }

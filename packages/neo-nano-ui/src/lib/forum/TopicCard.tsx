@@ -1,12 +1,12 @@
 'use client'
-import {  usePreviouslySeenTopicThreads } from './previouslySeenComments'
-import { Column, Row } from '../layoutElements/flexLayouts'
+import { useTopicHasNewActivity } from './previouslySeenComments'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import styles from '@/lib/styles/forum.module.css'
 import { IconProp } from '@fortawesome/fontawesome-svg-core'
-import * as Icons from '@fortawesome/free-solid-svg-icons'
 import Link from 'next/link'
 import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
+import { plural1 } from '../misc'
+import { NewBadge } from './NewBadge'
+import styles from './forum.module.css'
 
 export const TopicCard = ({
   topicId,
@@ -15,6 +15,7 @@ export const TopicCard = ({
   description,
   totalComments,
   totalThreads,
+  latestActivity,
 }: {
   topicId: string
   title: string
@@ -22,37 +23,28 @@ export const TopicCard = ({
   description: string
   totalThreads: number
   totalComments: number
+  latestActivity: string | null
 }) => {
-
-  const previouslySeen = usePreviouslySeenTopicThreads(topicId)
-  const hasNewThreads = totalThreads > previouslySeen.threads
-  const hasNewComments = totalComments > previouslySeen.comments
+  const hasNewActivity = useTopicHasNewActivity(topicId, totalThreads, totalComments, latestActivity)
 
   return (
-    <div className={styles['forum-item']}>
-      <Row justifyContent="space-between">
-        <Row>
-          <Column>
-            <div className={styles['forum-icon']}>
-              <FontAwesomeIcon icon={icon} />
-            </div>
-          </Column>
-          <Column>
-            <Link href={`forum/${topicId}`} className={[styles['forum-item-title'], layoutElements.stretchedLink].join(' ')}>
-              {title}
-            </Link>
-            <div className={styles['forum-sub-title']}>{description}</div>
-          </Column>
-        </Row>
-        <div style={{ display: 'flex', minWidth: '50px', flexDirection: 'column', gap: '1em' }}>
-          <div style={{ color: hasNewThreads ? 'var(--primary-vibrant)' : 'var(--text-colour-2)' }}>
-            {totalThreads} <FontAwesomeIcon icon={Icons.faWorm} />
-          </div>
-          <div className={styles['forum-sub-title']} style={{ color: hasNewComments ? 'var(--primary-vibrant)' : 'var(--text-colour-2)' }}>
-            {totalComments} <FontAwesomeIcon icon={Icons.faComment} />
-          </div>
+    <div className={styles.item}>
+      <div className={styles.topicIcon}>
+        <FontAwesomeIcon icon={icon} />
+      </div>
+      <div className={styles.itemBody}>
+        <div>
+          <Link href={`/forum/${topicId}`} className={[styles.itemTitle, layoutElements.stretchedLink].join(' ')}>
+            {title}
+          </Link>
+          {hasNewActivity && <NewBadge />}
         </div>
-      </Row>
+        <div>{description}</div>
+        <div className={styles.meta}>
+          <span>{plural1(totalThreads, 'thread')}</span>
+          <span>{plural1(totalComments, 'comment')}</span>
+        </div>
+      </div>
     </div>
   )
 }

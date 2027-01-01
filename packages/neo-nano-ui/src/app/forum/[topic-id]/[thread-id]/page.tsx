@@ -12,10 +12,11 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ 'thread-id': string }>
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string; comment?: string }>
 }) {
   const threadId = (await params)['thread-id'] as string
-  const initialPage = parseInt((await searchParams)?.page ?? '1')
+  const { page, comment: targetCommentId } = await searchParams
+  const initialPage = parseInt(page ?? '1')
 
   const { thread, category, topic } = await getThreadWithComments(threadId, initialPage)
 
@@ -39,7 +40,7 @@ export default async function Page({
     <HydrationBoundary state={dehydrate(queryClient)}>
       <ReactionContextProvider threadId={thread.id}>
         <ThreadContextProvider threadId={threadId} initialPage={initialPage}>
-          <ThreadPage thread={thread} topic={topic} category={category} />
+          <ThreadPage thread={thread} topic={topic} category={category} targetCommentId={targetCommentId} />
         </ThreadContextProvider>
       </ReactionContextProvider>
     </HydrationBoundary>

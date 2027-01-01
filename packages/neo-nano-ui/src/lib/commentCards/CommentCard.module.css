@@ -1,6 +1,62 @@
 .card {
   padding: 16px;
-  border-bottom: solid var(--grey-light);
+  border-bottom: 1px solid var(--forum-border, var(--grey-light));
+}
+
+.highlighted {
+  border-left: 4px solid var(--secondary-vibrant);
+  background-color: var(--background-colour-secondary);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.threadStarter {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: var(--secondary-dark);
+  background-color: var(--secondary-light);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.replyButton {
+  padding: 8px;
+  border: none;
+  background: none;
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--primary-dark);
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    color: var(--primary-light);
+  }
+}
+
+.replyForm {
+  padding: 16px;
+}
+
+.moreActions {
+  margin-left: auto;
 }
 
 .hidden {

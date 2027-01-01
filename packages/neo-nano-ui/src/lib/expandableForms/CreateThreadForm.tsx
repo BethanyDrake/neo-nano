@@ -14,7 +14,7 @@ type Inputs = {
   commentText: string
 }
 
-const CreateThreadForm = ({ onSubmit }: { onSubmit: () => void }) => {
+const CreateThreadForm = ({ onSubmit, onCancel }: { onSubmit: () => void; onCancel: () => void }) => {
   const {
     register,
     handleSubmit,
@@ -70,22 +70,25 @@ const CreateThreadForm = ({ onSubmit }: { onSubmit: () => void }) => {
           </div>
           {errorText && <span className={formClasses.error}>^Please enter a comment to start the conversion.</span>}
 
-          <BasicButton isLoading={isLoading} buttonProps={{ type: 'submit' }}>
-            Post!
-          </BasicButton>
+          <Row>
+            <BasicButton buttonProps={{ type: 'button', onClick: onCancel }}>Cancel</BasicButton>
+            <BasicButton isLoading={isLoading} buttonProps={{ type: 'submit' }}>
+              Post!
+            </BasicButton>
+          </Row>
         </Column>
       </form>
     </div>
   )
 }
 
-export const CreateThreadExtendableForm = () => {
-  const [isOpen, setIsOpen] = useState(false)
+export const CreateThreadExtendableForm = ({ initiallyOpen = false }: { initiallyOpen?: boolean }) => {
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
 
   return (
     <div>
       <FloatingActionButton visible={!isOpen} icon={faAdd} onClick={() => setIsOpen(true)} text="Create Thread" />
-      {isOpen && <CreateThreadForm onSubmit={() => setIsOpen(false)} />}
+      {isOpen && <CreateThreadForm onSubmit={() => setIsOpen(false)} onCancel={() => setIsOpen(false)} />}
     </div>
   )
 }
