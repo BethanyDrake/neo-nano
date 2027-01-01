@@ -25,6 +25,15 @@ export const EditingResourcesSection = () => {
             </p>
           </div>
         </Column>
+
+        <Section title="Books on Editing">
+        <Column>
+          <div><Link href="https://www.amazon.com.au/Fiction-Editing-Writers-P-S-Dobie-ebook/dp/B07WJM38PC?th=1/">{"Fiction Editing: A Writer's Roadmap"}</Link> by P.S. Dobie</div>
+          <div><Link href="https://www.amazon.com.au/Complete-Revision-Workbook-Writers-Polished/dp/1733624007/">{"The Complete Revision Workbook for Writers: Tools for a Polished Novel"}</Link> by Arielle Haughee</div>
+          <div><Link href="https://www.mattbell.com/refuse-to-be-done">{"Refuse to Be Done"}</Link> by Matt Bell</div>
+          
+        </Column>
+      </Section>
       </Section>
 
       <DotiContainer>
