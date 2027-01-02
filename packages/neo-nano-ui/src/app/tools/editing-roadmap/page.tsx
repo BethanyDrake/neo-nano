@@ -1,5 +1,5 @@
 import { GutteredPage } from '@/lib/layoutElements/GutteredPage'
-import styles from '@/lib/tools/editingMilestones/milestones.module.css'
+import styles from '@/lib/tools/editingRoadmap/roadmap.module.css'
 import { Column } from '@/lib/layoutElements/flexLayouts'
 
 
