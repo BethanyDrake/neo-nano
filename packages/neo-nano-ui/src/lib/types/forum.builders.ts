@@ -41,6 +41,9 @@ export const buildThreadSummary = (threadSummary: Partial<ThreadSummary> = {}): 
   text: '',
   topic: '',
   authorDisplayName: '',
+  startedBy: '',
+  lastReplyBy: null,
+  latest: new Date(),
   removalStatus: null,
   ...threadSummary,
 })

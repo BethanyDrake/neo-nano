@@ -1,4 +1,4 @@
-import { ThreadCard } from '@/lib/ThreadCard'
+import { ThreadCard, ThreadList } from '@/lib/ThreadCard'
 import { Centered, Column } from '@/lib/layoutElements/flexLayouts'
 import { Breadcrumbs } from '@/lib/Breadcrumbs'
 import { getMyThreads } from '@/lib/serverFunctions/forum/getMyThreads'
@@ -26,9 +26,13 @@ export default async function Page() {
             </Centered>
           </>
         )}
-        {myThreads.map((thread) => (
-          <ThreadCard key={thread.id} thread={thread} topicId={thread.topic} />
-        ))}
+        {myThreads.length > 0 && (
+          <ThreadList>
+            {myThreads.map((thread) => (
+              <ThreadCard key={thread.id} thread={thread} topicId={thread.topic} />
+            ))}
+          </ThreadList>
+        )}
       </Column>
     </FullWidthPage>
   )

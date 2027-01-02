@@ -8,6 +8,10 @@ export default defineConfig({
     setupFiles: ['./src/vitest.setup.ts'],
     clearMocks: true,
     fileParallelism: true,
+    // Each worker loads its own jsdom. One per CPU thread overloads many-core
+    // machines and makes tests time out, so cap it locally.
+    maxWorkers: process.env.CI ? undefined : 4,
+    testTimeout: 15_000,
     exclude: ['./src/lib/serverFunctions/**'],
     coverage: {
       enabled: true

@@ -127,6 +127,49 @@ describe('<CommentCard />', () => {
     })
   })
 
+  describe('reply', () => {
+    const renderCard = (overrides = {}) =>
+      render(
+        <CommentCard
+          comment={buildCommentDataEntry({ id: 'comment-id', ...overrides })}
+          author={{ id: '2', displayName: 'Alice' }}
+          snapshots={[]}
+        />,
+        { wrapper: wrap(withReactQueryClient(), withUserContext({ id: 'my-id', role: 'user' })) },
+      )
+
+    test('reply, then cancel', () => {
+      vi.mocked(useIsLoggedIn).mockReturnValue(true)
+      const { getByRole, queryByRole } = renderCard()
+      fireEvent.click(getByRole('button', { name: 'Reply' }))
+      expect(getByRole('button', { name: 'Post!' })).toBeInTheDocument()
+      fireEvent.click(getByRole('button', { name: 'Cancel' }))
+      expect(queryByRole('button', { name: 'Post!' })).not.toBeInTheDocument()
+    })
+
+    test('guests cannot reply', () => {
+      vi.mocked(useIsLoggedIn).mockReturnValue(false)
+      expect(renderCard().queryByRole('button', { name: 'Reply' })).not.toBeInTheDocument()
+    })
+
+    test('deleted comments cannot be replied to', () => {
+      vi.mocked(useIsLoggedIn).mockReturnValue(true)
+      expect(renderCard({ removalStatus: 'DELETED' }).queryByRole('button', { name: 'Reply' })).not.toBeInTheDocument()
+    })
+  })
+
+  test('marks the thread starter', () => {
+    const { getByText } = render(
+      <CommentCard
+        comment={buildCommentDataEntry()}
+        author={{ id: '2', displayName: 'Alice' }}
+        snapshots={[]}
+        isThreadStarter
+      />,
+    )
+    expect(getByText('Thread starter')).toBeInTheDocument()
+  })
+
   describe('snapshots', () => {
     test('comment with no edits', () => {
       const { getAllByRole } = render(
@@ -149,7 +192,8 @@ describe('<CommentCard />', () => {
         />,
       )
 
-      expect(getAllByRole('time')).toHaveLength(2)
+      // when it was posted, plus one for each edit
+      expect(getAllByRole('time')).toHaveLength(3)
       expect(getByRole('button', { name: '(view original)' })).toBeInTheDocument()
       expect(getByRole('button', { name: '(view v1)' })).toBeInTheDocument()
     })

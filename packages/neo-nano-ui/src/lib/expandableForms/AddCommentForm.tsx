@@ -3,7 +3,7 @@ import { FloatingActionButton } from '../buttons/ExtendableIconButton'
 import { faAdd } from '@fortawesome/free-solid-svg-icons'
 import { BasicButton } from '../buttons/BasicButton'
 import RichTextEditor from '../richText/RichTextEditor'
-import { Column } from '../layoutElements/flexLayouts'
+import { Column, Row } from '../layoutElements/flexLayouts'
 import formClasses from '@/lib/expandableForms/form.module.css'
 import styles from './expandableForm.module.css'
 import { SubmitHandler, useForm } from 'react-hook-form'
@@ -15,10 +15,12 @@ type Inputs = {
 }
 const AddCommentForm = ({
   afterSubmit,
+  onCancel,
   initialPlainText,
   initialRichText,
 }: {
   afterSubmit: () => void
+  onCancel: () => void
   initialPlainText?: string
   initialRichText?: string
 }) => {
@@ -55,9 +57,12 @@ const AddCommentForm = ({
           <div className={styles.richTextEditor}>
             <RichTextEditor setValue={setRichText} value={richText} setPlainText={setPlainText} />
           </div>
-          <BasicButton isLoading={isLoading} buttonProps={{ type: 'submit' }}>
-            Post!
-          </BasicButton>
+          <Row>
+            <BasicButton buttonProps={{ type: 'button', onClick: onCancel }}>Cancel</BasicButton>
+            <BasicButton isLoading={isLoading} buttonProps={{ type: 'submit' }}>
+              Post!
+            </BasicButton>
+          </Row>
         </Column>
       </form>
     </div>
@@ -70,7 +75,7 @@ export const ExpandableAddCommentForm = () => {
   return (
     <div>
       <FloatingActionButton onClick={() => setIsOpen(true)} text={'Add Comment'} icon={faAdd} visible={!isOpen} />
-      {isOpen && <AddCommentForm afterSubmit={() => setIsOpen(false)} />}
+      {isOpen && <AddCommentForm afterSubmit={() => setIsOpen(false)} onCancel={() => setIsOpen(false)} />}
     </div>
   )
 }
@@ -84,6 +89,7 @@ export const ReplyToCommentForm = () => {
       initialPlainText={`Replying to ${author.displayName}:\n${truncateText(comment.text, 100)}\n↩️`}
       initialRichText={`<p><em>Replying to ${author.displayName}:</em></p><blockquote>${truncateText(comment.text, 100)}</blockquote><p>↩️</p>`}
       afterSubmit={cancelAction}
+      onCancel={cancelAction}
     />
   )
 }

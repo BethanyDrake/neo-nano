@@ -37,7 +37,21 @@ describe('<TopicPage />', () => {
     const { getByText } = render(await TopicPage({params: Promise.resolve({"topic-id" : "someTopic"})}), {wrapper: wrap(withReactQueryClient())})
     expect(getByText('Existing Topic 1'))
     expect(getByText('Author Name: First comment text'))
-        expect(getByText('7'))
+    expect(getByText('6 replies'))
+  })
+
+  it('invites people to start the first thread', async () => {
+    const { findByText } = render(await TopicPage({params: Promise.resolve({"topic-id" : "someTopic"})}), {wrapper: wrap(withReactQueryClient())})
+    expect(await findByText('No threads yet. Start the first one!')).toBeInTheDocument()
+  })
+
+  it('opens the new thread form straight away when asked to, and can be cancelled', async () => {
+    vi.mocked(auth0.getSession).mockResolvedValue("session data" as unknown as SessionData )
+    const { getByRole, queryByRole } = render(await TopicPage({params: Promise.resolve({"topic-id" : "someTopic"}), searchParams: Promise.resolve({newThread: 'true'})}), {wrapper: wrap(withReactQueryClient())})
+    expect(getByRole('button', { name: 'Post!' })).toBeInTheDocument()
+    fireEvent.click(getByRole('button', { name: 'Cancel' }))
+    expect(queryByRole('button', { name: 'Post!' })).not.toBeInTheDocument()
+    expect(getByRole('button', { name: 'Create Thread' })).toBeInTheDocument()
   })
 
   test('breadcumbs: category > topic', async () => {

@@ -30,6 +30,8 @@ describe('createThread', () => {
     expect((await getThreadSummaries(GENERAL_TOPIC, 1))[0]).toEqual({
       author: authorId,
       authorDisplayName: 'Author Name',
+      startedBy: 'Author Name',
+      lastReplyBy: null,
       id: expect.anything(),
       latest: expect.anything(),
       text: 'Some comment text.',
