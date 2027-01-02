@@ -12,6 +12,7 @@ export const TrophyCounts = ({
 
   return (
       <Column>
+        {awardCounts.length === 0 && '(not enough data)'}
         {awardCounts.map(({ imageUrl, title, description, count, id }) => (
           <div key={id}>
             <Row justifyContent='space-between'>

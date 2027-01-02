@@ -5,11 +5,10 @@ import { pyramidOfProgressData } from '@/lib/analytics/getPyramidOfProgressData'
 const targetMilestones: Record<string, number[]> = {
   15000: [1000, 5000, 10000, 15000],
   50000: [1000, 5000, 10000, 25000, 50000],
-  80: [10, 20, 40, 60, 80]
+  4800: [10*60, 20*60, 40*60, 60*60, 80*60]
 }
 
 export const getPyramidData = async () => {
-  console.log('getPyramidData')
   const challenge = getCurrentChallenge() ?? getPreviousChallenge()
   if (!challenge) return []
 
@@ -18,7 +17,6 @@ export const getPyramidData = async () => {
   where start_date=${challenge.startDate} and length_days=${challenge.lengthDays}` as  {user_id: string, records: (number | null)[]}[]
 
   const milestones = targetMilestones[`${challenge.target}`] ?? []
-
   const records = userRecords.map(({records}) => records).filter((records) => records.length === challenge.lengthDays)
 
   return pyramidOfProgressData(records, milestones)
