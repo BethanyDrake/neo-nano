@@ -19,7 +19,6 @@ const Page = async () => {
   const [awardCounts, milestoneUserCounts] = await Promise.all([getTrophyCounts(), getPyramidData()])
   const currentChallenge = getCurrentChallenge()
   const previousChallenge = getPreviousChallenge()
-  console.log(milestoneUserCounts)
   return (
     <GutteredPage>
       <Column>

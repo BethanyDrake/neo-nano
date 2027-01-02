@@ -26,8 +26,13 @@ const CurrentChallengeInfo = ({ challenge }: { challenge: Challenge }) => {
     start: now,
     end: getChallengeEndDate(challenge.startDate, challenge.lengthDays),
   })
+  const {title} = challenge
   return  (    
+    <>{title !== "Novel November" && <h2 style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: 'x-large' }}>
+          {title}
+        </h2>}
       <div style={{ fontStyle: 'italic' }}>{formatTimeLeft(timeLeft)} remaining</div>
+      </>
 )
 }
 
@@ -43,7 +48,7 @@ export const NextChallengeAnnouncement = ({ challenge }: { challenge: Challenge 
   })
   return (
     <>
-        {title !== "Novel November" &&<h2 style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: 'x-large' }}>
+        {title !== "Novel November" && <h2 style={{ fontWeight: 'bold', textTransform: 'uppercase', fontSize: 'x-large' }}>
           {title}
         </h2>}
       <div style={{ fontStyle: 'italic' }}>{formatTimeLeft(timeLeft)} until the challenge begins.</div>

@@ -8,6 +8,7 @@ export const EditingResourcesSection = () => {
     <>
      <Section title="Editing Resources">
         <Column>
+          <Link href= '/tools/editing-roadmap'>The Editing Roadmap</Link>
           <Link href="https://reedsy.com/blog/how-to-revise-a-novel/">Reedsy: How to Revise a Novel</Link>
           <Link href="https://faq.brandonsanderson.com/knowledge-base/what-is-your-process-for-drafting-a-book/">
             Brandon Sanderson: Drafting and Revising
