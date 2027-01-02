@@ -1,9 +1,13 @@
 import { GutteredPage } from '@/lib/layoutElements/GutteredPage'
+import styles from '@/lib/tools/editingMilestones/milestones.module.css'
+import { Column } from '@/lib/layoutElements/flexLayouts'
+
 
 const MilestonePage = () => {
   return (
     <GutteredPage>
-      <h1>Editing Milestones</h1>
+      <Column gap="0" className={styles.MilestonePage}>
+      <h1>Editing Roadmap</h1>
       <h2>Week 1</h2>
       <p>
         <strong>In the first week, do a quick read.</strong> Make a list of first impressions—what strikes you about the
@@ -113,7 +117,7 @@ const MilestonePage = () => {
       <h2>Week 8</h2>
       <p>
         <strong>{'In the eighth week, do a final proofread.'}</strong>
-        {'Run one last read-through to check for typos, widows, and orphans. '}
+        {' Run one last read-through to check for typos, widows, and orphans. '}
       </p>
       <ul>
         <li>
@@ -127,6 +131,7 @@ const MilestonePage = () => {
           }
         </li>
       </ul>
+      </Column>
     </GutteredPage>
   )
 }
