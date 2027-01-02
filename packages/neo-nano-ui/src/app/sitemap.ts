@@ -34,6 +34,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'yearly',
       priority: 1,
     },
+     {
+      url: 'https://www.novel-november.com/tools/editing-roadmap',
+      changeFrequency: 'yearly',
+      priority: 1,
+    },
     {
       url: 'https://www.novel-november.com/moderation/code-of-conduct',
       changeFrequency: 'yearly',

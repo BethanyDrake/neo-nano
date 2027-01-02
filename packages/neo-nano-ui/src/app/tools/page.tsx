@@ -7,6 +7,7 @@ import layoutElements from '@/lib/layoutElements/layoutElements.module.css'
 import focusClock from '@/lib/tools/focusClockTool/focus-clock.png'
 import sprintTimer from '@/lib/tools/sprintTimerTool/sprint-timer.png'
 import abacus from '@/lib/tools/wordCountTool/abacus.png'
+import milestones from '@/lib/tools/editingRoadmap/roadmap.png'
 import liveSprints from '@/lib/tools/liveWritingSprints/live-sprint.png'
 import prompts from '@/lib/tools/promptTool/prompts.svg'
 import { StaticImport } from 'next/dist/shared/lib/get-img-props'
@@ -78,6 +79,13 @@ const ToolsPage = async () => {
             id={'prompts'}
             toolName="Brainstorming Prompts"
             imageSrc={prompts}
+          />
+
+          <ToolCard
+            description={'Weekly editing milestones for January and Febuary'}
+            id={'editing-roadmap'}
+            toolName="Editing Roadmap"
+            imageSrc={milestones}
           />
         </div>
         </Column>
